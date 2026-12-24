@@ -301,7 +301,7 @@ test('o Início retoma o último capítulo com um clique', async ({ page }) => {
 test('voltar no navegador mostra a leitura nova, e sair esconde o histórico', async ({ page }) => {
   await signUp(page, newEmail());
   await page.goto('/pt-BR');
-  await page.locator(`h3 a[href="/pt-BR/manga/${series}"]`).click();
+  await page.locator(`h3 a[href="/pt-BR/manga/${series}"]`).first().click();
   const refreshed = page.waitForResponse((response) => response.url().includes('/3?_rsc') && response.ok());
   const saved = page.waitForResponse('**/api/leituras');
   await page.getByRole('link', { name: /^Capítulo 3/ }).click();

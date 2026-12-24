@@ -7,6 +7,7 @@ const item = (title: string, changes: Partial<CatalogItem> = {}): CatalogItem =>
   id: title,
   title,
   originalTitle: null,
+  description: null,
   updatedAt: daysAgo(1),
   chapterCount: 1,
   firstChapter: 1,

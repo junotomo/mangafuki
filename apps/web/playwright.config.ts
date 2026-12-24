@@ -16,6 +16,11 @@ export default defineConfig({
     // Para usar um Chromium já instalado na máquina.
     launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined },
   },
+  projects: [
+    { name: 'geral', testIgnore: 'populares.spec.ts' },
+    // Zera as leituras de todo o site, então roda sozinho e no fim.
+    { name: 'populares', testMatch: 'populares.spec.ts', dependencies: ['geral'] },
+  ],
   webServer: {
     command: `npm run db:migrate && npm run start -- --port ${port}`,
     env: {

@@ -75,6 +75,10 @@
   text-decoration: underline;
 }
 
+.recent li > span {
+  text-align: end;
+}
+
 .visited {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -122,6 +126,7 @@
 }
 
 .recent a {
+  flex: none;
   padding-block: var(--mf-space-1);
   font: var(--mf-text-label);
 }

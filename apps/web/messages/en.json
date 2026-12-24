@@ -199,5 +199,21 @@
     },
     "none": "No manga match these filters.",
     "clear": "Clear filters"
+  },
+  "Banner": {
+    "label": "Most popular",
+    "chapters": "See chapters",
+    "previous": "Previous manga",
+    "next": "Next manga",
+    "choose": "Choose the manga",
+    "position": "{position} of {total}: {title}"
+  },
+  "TopTen": {
+    "title": "Top 10 most read",
+    "period": "Period",
+    "week": "Week",
+    "month": "Month",
+    "year": "Year",
+    "readers": "{count, plural, one {# reader} other {# readers}}"
   }
 }

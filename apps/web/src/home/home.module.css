@@ -1,0 +1,272 @@
+.banner {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--mf-space-8);
+  overflow: hidden;
+  min-height: 17.25rem;
+  padding: 1.25rem 5rem 2.5rem;
+  border-radius: var(--mf-radius-md);
+  background: var(--mf-surface);
+}
+
+.art {
+  position: absolute;
+  z-index: -1;
+  inset: -2rem;
+  width: calc(100% + 4rem);
+  height: calc(100% + 4rem);
+  object-fit: cover;
+  filter: blur(1.5rem);
+  opacity: 0.18;
+}
+
+.cover img,
+.following img,
+.top img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--mf-radius-sm);
+  background: var(--mf-surface-sunken);
+  object-fit: cover;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--mf-space-3);
+  max-width: 34rem;
+  overflow-wrap: anywhere;
+}
+
+.text > p:first-child {
+  font: var(--mf-text-small);
+}
+
+.text h2 {
+  font: var(--mf-text-title);
+}
+
+.text h2 a,
+.top h3 a {
+  color: var(--mf-text);
+  text-decoration: none;
+}
+
+.text h2 a:hover,
+.top h3 a:hover {
+  text-decoration: underline;
+}
+
+/* A altura do banner não muda com o tamanho da descrição. */
+.description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mf-space-3);
+}
+
+.following {
+  display: flex;
+  gap: var(--mf-space-2);
+}
+
+.following button {
+  width: 5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  opacity: 0.75;
+}
+
+.following button:hover {
+  opacity: 1;
+}
+
+.banner .arrow {
+  position: absolute;
+  inset-block-start: 50%;
+  width: 2.5rem;
+  padding: 0;
+  translate: 0 -50%;
+}
+
+.previous {
+  inset-inline-start: 1.25rem;
+}
+
+.next {
+  inset-inline-end: 1.25rem;
+}
+
+.dots {
+  position: absolute;
+  inset-block-end: 0.5rem;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.dots button {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.dots button::before {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--mf-radius-full);
+  background: var(--mf-text-muted);
+  content: '';
+}
+
+.dots button[aria-current='true'] {
+  width: 2.25rem;
+}
+
+.dots button[aria-current='true']::before {
+  width: 1.5rem;
+  background: var(--mf-link);
+}
+
+.srOnly {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  align-items: start;
+  gap: var(--mf-space-8);
+}
+
+.columns:not(:has(.top)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.latest,
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mf-space-4);
+}
+
+.periods > * {
+  flex: 1;
+}
+
+.top ol {
+  margin: 0;
+  padding: var(--mf-space-2) var(--mf-space-4);
+  border: 1px solid var(--mf-border);
+  border-radius: var(--mf-radius-md);
+  background: var(--mf-surface);
+  list-style: none;
+}
+
+.top li {
+  display: grid;
+  grid-template-columns: 1.75rem 3rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--mf-space-3);
+  padding-block: var(--mf-space-3);
+  overflow-wrap: anywhere;
+}
+
+.top li + li {
+  border-block-start: 1px solid var(--mf-border);
+}
+
+.position {
+  color: var(--mf-text-muted);
+  font: var(--mf-text-heading);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.top li:nth-child(-n + 3) .position {
+  color: var(--mf-link);
+}
+
+.top h3 {
+  font: var(--mf-text-label);
+}
+
+.top p {
+  color: var(--mf-text-muted);
+  font: var(--mf-text-small);
+}
+
+/* Ao lado do Top 10, três colunas deixariam os cartões estreitos demais. */
+@media (min-width: 1001px) and (max-width: 1200px) {
+  .columns:has(.top) .latest > ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1100px) {
+  .banner {
+    grid-template-columns: 9rem minmax(0, 1fr);
+  }
+
+  .following {
+    display: none;
+  }
+}
+
+@media (max-width: 1000px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .banner {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: var(--mf-space-3);
+    min-height: 12rem;
+    padding: var(--mf-space-4) 3.25rem 2.25rem;
+  }
+
+  .text {
+    gap: var(--mf-space-2);
+  }
+
+  .text h2 {
+    font: var(--mf-text-heading);
+  }
+
+  .previous {
+    inset-inline-start: 0.375rem;
+  }
+
+  .next {
+    inset-inline-end: 0.375rem;
+  }
+
+  .description,
+  .banner .more {
+    display: none;
+  }
+}

@@ -202,6 +202,7 @@ erDiagram
 - **Produção:** site, banco, armazenamento e worker em serviços separados. O provedor está em aberto. O servidor da frente precisa trocar o cabeçalho `X-Forwarded-For` pelo endereço real, porque o limite de tentativas de entrada depende dele, e receber o envio inteiro antes de passar ao site, que espera no máximo 5 minutos.
 - **Antes de publicar:** testes do site e do worker, mais o teste de qualidade quando mudar modelo ou prompt.
 - **Leitura:** o navegador mede quanto a primeira página demorou e envia só o tempo para `/api/medidas`. O site escreve um registro em JSON, sem a obra nem a pessoa.
+- **Popularidade:** a tabela `visits` guarda quem abriu cada mangá em cada dia, no horário de São Paulo. O Top 10 conta pessoas diferentes na semana, no mês ou no ano atual. Um visitante sem conta vale pelo número aleatório do cookie `mf-visitante`, que dura um ano.
 - **Medição:** duração por etapa, custo por página, taxa de falha e proporção de falas editadas, separados por idioma.
 
 ### Ordem sugerida de construção

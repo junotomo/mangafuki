@@ -5,6 +5,7 @@ export interface CatalogItem {
   id: string;
   title: string;
   originalTitle: string | null;
+  description: string | null;
   updatedAt: Date;
   chapterCount: number;
   firstChapter: number;

@@ -170,6 +170,7 @@ export async function listCatalog(viewer: Viewer): Promise<CatalogItem[]> {
         id: series.id,
         title: series.title,
         originalTitle: series.originalTitle,
+        description: series.description,
         updatedAt: series.updatedAt,
         chapterCount: countDistinct(chapters.id),
         firstChapter: min(chapters.number),

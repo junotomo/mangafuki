@@ -199,5 +199,21 @@
     },
     "none": "Nenhum mangá com esses filtros.",
     "clear": "Limpar filtros"
+  },
+  "Banner": {
+    "label": "Mais populares",
+    "chapters": "Ver capítulos",
+    "previous": "Mangá anterior",
+    "next": "Próximo mangá",
+    "choose": "Escolher o mangá",
+    "position": "{position} de {total}: {title}"
+  },
+  "TopTen": {
+    "title": "Top 10 mais lidos",
+    "period": "Período",
+    "week": "Semana",
+    "month": "Mês",
+    "year": "Ano",
+    "readers": "{count, plural, one {# leitor} other {# leitores}}"
   }
 }

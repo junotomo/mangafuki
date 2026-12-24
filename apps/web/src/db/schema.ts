@@ -1,6 +1,7 @@
 import type { Locale } from 'next-intl';
 import {
   boolean,
+  date,
   index,
   integer,
   numeric,
@@ -183,5 +184,23 @@ export const readings = pgTable(
   (table) => [
     primaryKey({ columns: [table.userId, table.seriesId] }),
     index('readings_user_id_read_at_idx').on(table.userId, table.readAt),
+  ],
+);
+
+/** Quem abriu cada mangá em cada dia. É a base do Top 10 e dos mais populares. */
+export const visits = pgTable(
+  'visits',
+  {
+    /** `u:` e o id da conta, ou `v:` e o número aleatório que o navegador de um visitante guarda. */
+    reader: text('reader').notNull(),
+    seriesId: uuid('series_id')
+      .notNull()
+      .references(() => series.id, { onDelete: 'cascade' }),
+    /** Dia no horário de São Paulo. */
+    day: date('day', { mode: 'string' }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.reader, table.seriesId, table.day] }),
+    index('visits_day_series_id_idx').on(table.day, table.seriesId),
   ],
 );
