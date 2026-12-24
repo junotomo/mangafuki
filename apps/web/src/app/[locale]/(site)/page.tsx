@@ -1,10 +1,11 @@
-import { Button, SeriesCard } from 'mangafuki-ds';
+import { Button } from 'mangafuki-ds';
 import type { Locale } from 'next-intl';
 import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server';
 import { headers } from 'next/headers';
 import { getViewer } from '@/catalog/access';
 import styles from '@/catalog/catalog.module.css';
 import { allLanguages, Languages } from '@/catalog/Languages';
+import { MangaCard } from '@/catalog/MangaCard';
 import { listCatalog, listLatest } from '@/catalog/queries';
 import { Banner, type Slide } from '@/home/Banner';
 import home from '@/home/home.module.css';
@@ -81,7 +82,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
           <section className={home.latest}>
             <h2>{t('latest')}</h2>
             <ul className={styles.updates}>
-              {latest.map(({ id, title, originalTitle, chapters }) => (
+              {latest.map(({ id, title, chapters }) => (
                 <li key={id} className={styles.update}>
                   {/* O título ao lado já é o link com nome. */}
                   <Link href={`/manga/${id}`} tabIndex={-1} aria-hidden="true">
@@ -91,11 +92,6 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
                     <h3>
                       <Link href={`/manga/${id}`}>{title}</Link>
                     </h3>
-                    {originalTitle && (
-                      <p className={styles.muted} lang="ja">
-                        {originalTitle}
-                      </p>
-                    )}
                     <Languages languages={allLanguages(chapters)} />
                     <ul className={styles.recent}>
                       {chapters.slice(0, 3).map(({ number, createdAt }) => (
@@ -118,16 +114,9 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
       {upcoming.length > 0 && (
         <section className={home.upcoming} aria-labelledby="para-conhecer">
           <h2 id="para-conhecer">{t('upcoming')}</h2>
-          <div className={home.cards}>
-            {upcoming.map(({ id, title, originalTitle }) => (
-              <SeriesCard
-                key={id}
-                title={<Link href={`/manga/${id}`}>{title}</Link>}
-                headingLevel={3}
-                coverSrc={`/api/capas/${id}`}
-              >
-                {originalTitle && <span lang="ja">{originalTitle}</span>}
-              </SeriesCard>
+          <div className={styles.cards}>
+            {upcoming.map(({ id, title }) => (
+              <MangaCard key={id} id={id} title={title} headingLevel={3} />
             ))}
           </div>
         </section>

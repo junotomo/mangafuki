@@ -90,21 +90,9 @@
   object-fit: cover;
 }
 
-.hits span {
-  min-width: 0;
-}
-
-.hits span > * {
-  display: block;
-}
-
 .hits strong {
+  min-width: 0;
   font: var(--mf-text-label);
-}
-
-.hits span > span {
-  color: var(--mf-text-muted);
-  font: var(--mf-text-small);
 }
 
 @media (min-width: 641px) {

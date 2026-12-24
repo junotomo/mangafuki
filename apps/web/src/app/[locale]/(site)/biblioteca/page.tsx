@@ -1,11 +1,13 @@
-import { Button, SeriesCard } from 'mangafuki-ds';
+import { Button } from 'mangafuki-ds';
 import type { Metadata } from 'next';
 import type { Locale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { headers } from 'next/headers';
 import { getViewer } from '@/catalog/access';
+import catalogStyles from '@/catalog/catalog.module.css';
 import { Languages } from '@/catalog/Languages';
 import { filterCatalog, readFilter } from '@/catalog/library';
+import { MangaCard } from '@/catalog/MangaCard';
 import { listCatalog } from '@/catalog/queries';
 import { Link } from '@/i18n/navigation';
 import { ChapterLink } from '@/reading/ChapterLink';
@@ -57,28 +59,22 @@ export default async function LibraryPage({ params, searchParams }: Props) {
           </Button>
         </div>
       )}
-      <div className={styles.grid}>
-        {items.map(({ id, title, originalTitle, chapterCount, firstChapter, languages, last }) => {
+      <div className={catalogStyles.cards}>
+        {items.map(({ id, title, chapterCount, firstChapter, languages, last }) => {
           const number = last?.number ?? firstChapter;
           const action = number !== null && tSeries(last ? 'resume' : 'read', { number });
           return (
-            <SeriesCard
-              key={id}
-              title={<Link href={`/manga/${id}`}>{title}</Link>}
-              headingLevel={2}
-              coverSrc={`/api/capas/${id}`}
-            >
-              {originalTitle && <span lang="ja">{originalTitle}</span>}
+            <MangaCard key={id} id={id} title={title} headingLevel={2}>
               <span>{t('chapters', { count: chapterCount })}</span>
               <Languages languages={languages} />
               {number !== null && (
-                <Button asChild size="sm" className={styles.read}>
+                <Button asChild size="sm">
                   <ChapterLink series={id} number={number} aria-label={`${action}, ${title}`}>
                     {action}
                   </ChapterLink>
                 </Button>
               )}
-            </SeriesCard>
+            </MangaCard>
           );
         })}
       </div>

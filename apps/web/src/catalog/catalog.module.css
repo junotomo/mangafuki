@@ -23,6 +23,51 @@
   font: var(--mf-text-small);
 }
 
+/* Os botões por cima dos cartões não podem cobrir a barra do celular. */
+.cards {
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--mf-space-4);
+}
+
+/* As capas têm tamanhos diferentes. A proporção na imagem deixa todas iguais. */
+.card :global(.mf-SeriesCard-cover) {
+  aspect-ratio: auto;
+}
+
+.card :global(.mf-SeriesCard-cover) img {
+  height: auto;
+  aspect-ratio: 3 / 4;
+}
+
+.card :global(.mf-SeriesCard-content) {
+  flex: 1;
+  gap: var(--mf-space-1);
+  padding: var(--mf-space-2);
+}
+
+.card :global(.mf-SeriesCard-title) {
+  min-height: 2lh;
+  font: var(--mf-text-label);
+}
+
+.card :global(.mf-SeriesCard-title),
+.update h3,
+.visited h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* O link do título cobre o cartão inteiro. O botão fica por cima dele e no pé do cartão. */
+.card a:not(h2 a, h3 a) {
+  position: relative;
+  z-index: 1;
+  margin-block-start: auto;
+}
+
 .updates {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -285,6 +330,10 @@
 }
 
 @media (max-width: 640px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .updates {
     grid-template-columns: minmax(0, 1fr);
   }

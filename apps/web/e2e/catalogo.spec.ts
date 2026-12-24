@@ -154,3 +154,23 @@ test('biblioteca e busca sem falhas de acessibilidade', async ({ page }) => {
     }
   }
 });
+
+test('os cartões têm a mesma altura, e o título em japonês fica só na página do mangá', async ({ page }) => {
+  await signUpAdmin(page);
+  const long = `${'Um título muito comprido '.repeat(6)}${mark}`;
+  const cover = { name: 'capa.png', mimeType: 'image/png', buffer: await image(70) };
+  await page.request.post('/api/mangas', { multipart: { title: long, rights: 'yes', cover } });
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/pt-BR/biblioteca');
+    const mine = page.getByRole('article').filter({ hasText: mark });
+    const heights = (selector: string) =>
+      mine.locator(selector).evaluateAll((all) => all.map((one) => Math.round(one.getBoundingClientRect().height)));
+    await expect(mine.filter({ hasText: long }).locator('img')).toHaveJSProperty('complete', true);
+    expect(new Set(await heights('img')).size).toBe(1);
+    expect(new Set(await heights('h2')).size).toBe(1);
+    await expect(page.getByText(`雨の配達人${mark}`)).toHaveCount(0);
+  }
+  await page.getByRole('link', { name: rain, exact: true }).click();
+  await expect(page.getByText(`雨の配達人${mark}`)).toBeVisible();
+});

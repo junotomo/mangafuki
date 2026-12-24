@@ -12,7 +12,6 @@ import styles from './Search.module.css';
 interface Hit {
   id: string;
   title: string;
-  originalTitle: string | null;
   /** `null` se ainda não há capítulo. */
   number: number | null;
 }
@@ -101,7 +100,7 @@ export function Search() {
             <p role="alert">{t('failed')}</p>
           ) : hits?.length ? (
             <ul>
-              {hits.map(({ id, title, originalTitle, number }) => (
+              {hits.map(({ id, title, number }) => (
                 <li key={id}>
                   <Link
                     href={`/manga/${id}`}
@@ -109,10 +108,7 @@ export function Search() {
                     onClick={() => pathname === `/manga/${id}` && clear()}
                   >
                     <img src={`/api/capas/${id}`} alt="" />
-                    <span>
-                      <strong>{title}</strong>
-                      {originalTitle && <span lang="ja">{originalTitle}</span>}
-                    </span>
+                    <strong>{title}</strong>
                   </Link>
                   {number !== null && (
                     <Button asChild size="sm">
