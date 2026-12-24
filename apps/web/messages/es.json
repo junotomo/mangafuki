@@ -9,7 +9,9 @@
     "account": "Cuenta",
     "locale": "Idioma del sitio",
     "theme": "Cambiar entre tema claro y oscuro",
-    "yourAccount": "Tu cuenta, {name}"
+    "yourAccount": "Tu cuenta, {name}",
+    "add": "Añadir",
+    "addChapters": "Añadir capítulos"
   },
   "Home": {
     "title": "Inicio",
@@ -84,5 +86,49 @@
   "Mail": {
     "resetSubject": "Crea una nueva contraseña en MangaFuki",
     "resetText": "Para crear una nueva contraseña, abre este enlace en 1 hora como máximo:\n\n{url}\n\nSi no lo pediste, ignora este correo. Tu contraseña sigue igual."
+  },
+  "Upload": {
+    "title": "Añadir capítulos",
+    "files": "Archivos de los capítulos",
+    "choose": "Elegir archivos",
+    "drop": "Un CBZ o ZIP por capítulo",
+    "count": "{count, plural, one {# capítulo} other {# capítulos}}",
+    "check": "Los números vienen de los nombres de los archivos. Revísalos antes de añadir.",
+    "number": "Número",
+    "badNumber": "Indica un número.",
+    "repeated": "Número repetido.",
+    "chapterTitle": "Título (opcional)",
+    "remove": "Quitar {file}",
+    "replace": "Este capítulo ya existe. Cambiar las páginas",
+    "sendingFile": "Enviando",
+    "checking": "Revisando las páginas",
+    "done": "Añadido",
+    "details": "Datos del manga",
+    "series": "Manga",
+    "newSeries": "Manga nuevo",
+    "seriesTitle": "Título",
+    "originalTitle": "Título original (opcional)",
+    "description": "Descripción (opcional)",
+    "cover": "Portada",
+    "language": "Idioma de las páginas",
+    "raw": "Los capítulos entran como Raw.",
+    "translated": "Los capítulos entran como Translated.",
+    "rights": "La obra está autorizada o es de uso libre",
+    "submit": "{count, plural, =0 {Añadir capítulos} one {Añadir # capítulo} other {Añadir # capítulos}}",
+    "sending": "Añadiendo…",
+    "everyone": "Todos los lectores ven los capítulos.",
+    "badCover": "No se pudo abrir la portada. Usa JPG, PNG o WebP.",
+    "problem": {
+      "badRequest": "Revisa los datos e inténtalo de nuevo.",
+      "noRights": "Declara que la obra está autorizada o es de uso libre.",
+      "noSeries": "Este manga ya no existe. Recarga la página.",
+      "tooLarge": "El archivo es demasiado grande. El límite es 200 MB por capítulo, 30 MB por página y 10 MB para la portada.",
+      "corrupt": "No se pudo abrir el archivo. Usa un CBZ o ZIP sin contraseña.",
+      "noImages": "El archivo no tiene imágenes JPG, PNG o WebP.",
+      "tooManyPages": "El archivo tiene más de 300 páginas.",
+      "badImage": "Una de las páginas está dañada o no es una imagen.",
+      "exists": "Este capítulo ya existe.",
+      "failed": "El envío falló. Inténtalo de nuevo."
+    }
   }
 }

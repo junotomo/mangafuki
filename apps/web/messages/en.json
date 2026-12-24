@@ -9,7 +9,9 @@
     "account": "Account",
     "locale": "Site language",
     "theme": "Switch between light and dark theme",
-    "yourAccount": "Your account, {name}"
+    "yourAccount": "Your account, {name}",
+    "add": "Add",
+    "addChapters": "Add chapters"
   },
   "Home": {
     "title": "Home",
@@ -84,5 +86,49 @@
   "Mail": {
     "resetSubject": "Create a new MangaFuki password",
     "resetText": "To create a new password, open this link within 1 hour:\n\n{url}\n\nIf you did not ask for this, ignore this email. Your password stays the same."
+  },
+  "Upload": {
+    "title": "Add chapters",
+    "files": "Chapter files",
+    "choose": "Choose files",
+    "drop": "One CBZ or ZIP per chapter",
+    "count": "{count, plural, one {# chapter} other {# chapters}}",
+    "check": "The numbers came from the file names. Check them before adding.",
+    "number": "Number",
+    "badNumber": "Enter a number.",
+    "repeated": "Repeated number.",
+    "chapterTitle": "Title (optional)",
+    "remove": "Remove {file}",
+    "replace": "This chapter already exists. Replace its pages",
+    "sendingFile": "Uploading",
+    "checking": "Checking the pages",
+    "done": "Added",
+    "details": "Manga details",
+    "series": "Manga",
+    "newSeries": "New manga",
+    "seriesTitle": "Title",
+    "originalTitle": "Original title (optional)",
+    "description": "Description (optional)",
+    "cover": "Cover",
+    "language": "Page language",
+    "raw": "Chapters are added as Raw.",
+    "translated": "Chapters are added as Translated.",
+    "rights": "This work is authorized or free to use",
+    "submit": "{count, plural, =0 {Add chapters} one {Add # chapter} other {Add # chapters}}",
+    "sending": "Adding…",
+    "everyone": "Every reader can see the chapters.",
+    "badCover": "The cover could not be opened. Use JPG, PNG or WebP.",
+    "problem": {
+      "badRequest": "Check the details and try again.",
+      "noRights": "Confirm that this work is authorized or free to use.",
+      "noSeries": "This manga no longer exists. Reload the page.",
+      "tooLarge": "The file is too large. The limit is 200 MB per chapter, 30 MB per page and 10 MB for the cover.",
+      "corrupt": "The file could not be opened. Use a CBZ or ZIP without a password.",
+      "noImages": "The file has no JPG, PNG or WebP images.",
+      "tooManyPages": "The file has more than 300 pages.",
+      "badImage": "One of the pages is damaged or is not an image.",
+      "exists": "This chapter already exists.",
+      "failed": "The upload failed. Try again."
+    }
   }
 }

@@ -1,0 +1,120 @@
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  align-items: start;
+  gap: var(--mf-space-8);
+}
+
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mf-space-4);
+}
+
+.muted {
+  color: var(--mf-text-muted);
+  font: var(--mf-text-small);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--mf-border);
+  border-radius: var(--mf-radius-md);
+  background: var(--mf-surface);
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--mf-space-2) var(--mf-space-4);
+  padding: var(--mf-space-4);
+  overflow-wrap: anywhere;
+}
+
+.row + .row {
+  border-block-start: 1px solid var(--mf-border);
+}
+
+.row .remove {
+  width: 2.5rem;
+  margin-block-start: 1.5rem;
+  padding: 0;
+}
+
+.outcome {
+  grid-column: 1 / -1;
+}
+
+.outcome:empty {
+  display: none;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mf-space-4);
+  min-width: 0;
+  margin: 0;
+  padding: var(--mf-space-6);
+  border: 0;
+  border-radius: var(--mf-radius-md);
+  background: var(--mf-surface);
+}
+
+.language {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--mf-space-1);
+}
+
+.cover {
+  max-width: 100%;
+  font: var(--mf-text-small);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--mf-space-3);
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--mf-primary);
+}
+
+.failure {
+  color: var(--mf-danger);
+  font: var(--mf-text-small);
+}
+
+.srOnly {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+@media (max-width: 860px) {
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .row {
+    grid-template-columns: 5rem minmax(0, 1fr) auto;
+    gap: var(--mf-space-2) var(--mf-space-3);
+    padding: var(--mf-space-3);
+  }
+}

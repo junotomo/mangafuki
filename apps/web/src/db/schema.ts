@@ -1,5 +1,16 @@
 import type { Locale } from 'next-intl';
-import { boolean, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  index,
+  integer,
+  numeric,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
+import type { PageLanguage } from '@/catalog/rules';
 import type { Theme } from '@/theme/theme';
 
 const id = () => uuid('id').primaryKey();
@@ -17,6 +28,8 @@ export const users = pgTable('users', {
   email: text('email').notNull().unique(),
   emailVerified: boolean('email_verified').notNull().default(false),
   image: text('image'),
+  /** `reader` ou `admin`. Só o comando `npm run admin` muda este valor. */
+  role: text('role').notNull().default('reader'),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -86,3 +99,65 @@ export const preferences = pgTable('preferences', {
   notify: boolean('notify').notNull().default(true),
   updatedAt: updatedAt(),
 });
+
+/** Obras do catálogo. */
+export const series = pgTable('series', {
+  id: id(),
+  title: text('title').notNull(),
+  originalTitle: text('original_title'),
+  description: text('description'),
+  coverKey: text('cover_key').notNull(),
+  coverType: text('cover_type').notNull(),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const chapters = pgTable(
+  'chapters',
+  {
+    id: id(),
+    seriesId: uuid('series_id')
+      .notNull()
+      .references(() => series.id, { onDelete: 'cascade' }),
+    /** Aceita capítulos extras, como 10.5. */
+    number: numeric('number', { precision: 7, scale: 2, mode: 'number' }).notNull(),
+    title: text('title'),
+    createdAt: createdAt(),
+  },
+  (table) => [uniqueIndex('chapters_series_id_number_idx').on(table.seriesId, table.number)],
+);
+
+/** Páginas de um capítulo em um idioma. */
+export const editions = pgTable(
+  'editions',
+  {
+    id: id(),
+    chapterId: uuid('chapter_id')
+      .notNull()
+      .references(() => chapters.id, { onDelete: 'cascade' }),
+    language: text('language').$type<PageLanguage>().notNull(),
+    /** Quem declarou que a obra é autorizada ou de uso livre. */
+    rightsConfirmedBy: uuid('rights_confirmed_by').references(() => users.id, { onDelete: 'set null' }),
+    /** O número lido do nome do arquivo precisou de correção. */
+    numberCorrected: boolean('number_corrected').notNull(),
+    createdAt: createdAt(),
+  },
+  (table) => [uniqueIndex('editions_chapter_id_language_idx').on(table.chapterId, table.language)],
+);
+
+export const pages = pgTable(
+  'pages',
+  {
+    id: id(),
+    editionId: uuid('edition_id')
+      .notNull()
+      .references(() => editions.id, { onDelete: 'cascade' }),
+    /** Começa em 1. */
+    position: integer('position').notNull(),
+    storageKey: text('storage_key').notNull(),
+    contentType: text('content_type').notNull(),
+    width: integer('width').notNull(),
+    height: integer('height').notNull(),
+  },
+  (table) => [uniqueIndex('pages_edition_id_position_idx').on(table.editionId, table.position)],
+);

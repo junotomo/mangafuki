@@ -197,7 +197,8 @@ erDiagram
   PAGE ||--o{ JOB : processed_by
 ```
 
-- **Desenvolvimento:** Docker Compose com PostgreSQL e um armazenamento compatível com S3. O worker também roda em CPU, mais devagar.
+- **Desenvolvimento:** Docker Compose com PostgreSQL. O worker também roda em CPU, mais devagar.
+- **Armazenamento:** as imagens ficam em uma pasta (`STORAGE_DIR`) até o serviço ser escolhido. Só o módulo `src/storage` sabe onde elas estão, e toda leitura passa pela regra de acesso.
 - **Produção:** site, banco, armazenamento e worker em serviços separados. O provedor está em aberto.
 - **Antes de publicar:** testes do site e do worker, mais o teste de qualidade quando mudar modelo ou prompt.
 - **Medição:** duração por etapa, custo por página, taxa de falha e proporção de falas editadas, separados por idioma.

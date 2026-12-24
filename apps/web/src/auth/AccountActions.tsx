@@ -4,6 +4,7 @@ import { Button } from 'mangafuki-ds';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import header from '@/components/Header.module.css';
+import { Icon } from '@/components/Icon';
 import { authClient } from './client';
 
 /** Leva a Entrar e volta para a página de onde a pessoa saiu. */
@@ -14,6 +15,21 @@ function SignInLink() {
   return (
     <Button asChild variant="primary">
       <Link href={{ pathname: '/entrar', query }}>{t('signIn')}</Link>
+    </Button>
+  );
+}
+
+/** Atalho do administrador no topo. No celular, o link fica embaixo. */
+export function AddChaptersLink() {
+  const t = useTranslations('Nav');
+  const { data } = authClient.useSession();
+  if (data?.user.role !== 'admin') return null;
+  return (
+    <Button asChild className={header.add}>
+      <Link href="/adicionar">
+        <Icon name="plus" />
+        {t('addChapters')}
+      </Link>
     </Button>
   );
 }

@@ -1,4 +1,4 @@
-import { HeaderAccount } from '@/auth/AccountActions';
+import { AddChaptersLink, HeaderAccount } from '@/auth/AccountActions';
 import { Link } from '@/i18n/navigation';
 import styles from './Header.module.css';
 import { HeaderTools } from './HeaderTools';
@@ -21,6 +21,7 @@ export function Header() {
         <Brand />
         <NavLinks className={styles.menu} />
         <HeaderTools>
+          <AddChaptersLink />
           <HeaderAccount />
         </HeaderTools>
       </div>

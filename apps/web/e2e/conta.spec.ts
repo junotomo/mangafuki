@@ -2,27 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 import { outbox } from '../playwright.config';
+import { newEmail, password, signUp, useOwnAddress } from './helpers';
 
-const password = 'senha-de-teste-1';
-let count = 0;
-const newEmail = () => `leitor-${Date.now()}-${count++}@exemplo.test`;
-
-// Cada teste usa um endereço de rede próprio, porque o site limita as tentativas por endereço.
-test.beforeEach(async ({ context }, info) => {
-  const n = Date.now() % 60_000;
-  await context.setExtraHTTPHeaders({
-    'x-forwarded-for': `10.${info.retry + 1}.${n >> 8}.${(n & 255) || 1}`,
-  });
-});
-
-async function signUp(page: Page, email: string, name = 'Bia') {
-  await page.goto('/pt-BR/criar-conta');
-  await page.getByLabel('Nome').fill(name);
-  await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Senha').fill(password);
-  await page.getByRole('button', { name: 'Criar conta' }).click();
-  await expect(page).toHaveURL('/pt-BR');
-}
+test.beforeEach(({ context }) => useOwnAddress(context));
 
 async function signIn(page: Page, email: string, secret: string) {
   await page.getByLabel('E-mail').fill(email);

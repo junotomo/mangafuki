@@ -1,0 +1,137 @@
+import 'server-only';
+import { createWriteStream } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { Readable, Transform } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import type { ReadableStream as NodeStream } from 'node:stream/web';
+import { and, eq } from 'drizzle-orm';
+import { v7 as uuidv7 } from 'uuid';
+import { getDb } from '@/db';
+import { chapters, editions, pages, series } from '@/db/schema';
+import { putFile, removeFiles } from '@/storage';
+import { checkImage, readPages, UploadError } from './archive';
+import { ARCHIVE_MAX_BYTES, chapterState, numberFromFileName, type PageLanguage } from './rules';
+
+const editionFolder = (id: string) => `editions/${id}`;
+
+export interface NewSeries {
+  title: string;
+  originalTitle: string | null;
+  description: string | null;
+  cover: Buffer;
+}
+
+export async function createSeries({ cover, ...texts }: NewSeries) {
+  const image = await checkImage(cover);
+  const id = uuidv7();
+  const coverKey = `covers/${id}.${image.extension}`;
+  await putFile(coverKey, image.bytes);
+  try {
+    await getDb().insert(series).values({ id, ...texts, coverKey, coverType: image.contentType });
+  } catch (error) {
+    await removeFiles(coverKey);
+    throw error;
+  }
+  return { id, title: texts.title };
+}
+
+/** Grava o envio em um arquivo temporário, porque o índice de um ZIP fica no fim. */
+async function receive(body: ReadableStream<Uint8Array>, file: string) {
+  let size = 0;
+  const limit = new Transform({
+    transform(chunk: Buffer, _encoding, done) {
+      size += chunk.length;
+      done(size > ARCHIVE_MAX_BYTES ? new UploadError('tooLarge') : null, chunk);
+    },
+  });
+  await pipeline(Readable.fromWeb(body as NodeStream), limit, createWriteStream(file));
+}
+
+export interface NewChapter {
+  seriesId: string;
+  number: number;
+  title: string | null;
+  language: PageLanguage;
+  fileName: string;
+  /** Troca as páginas se o capítulo já existir neste idioma. */
+  replace: boolean;
+  /** Administrador que declarou o direito de uso. */
+  confirmedBy: string;
+}
+
+async function findEdition({ seriesId, number, language }: NewChapter) {
+  const [found] = await getDb()
+    .select({ id: editions.id })
+    .from(editions)
+    .innerJoin(chapters, eq(editions.chapterId, chapters.id))
+    .where(
+      and(eq(chapters.seriesId, seriesId), eq(chapters.number, number), eq(editions.language, language)),
+    );
+  return found;
+}
+
+/** Transforma um CBZ ou ZIP em um capítulo. O capítulo só aparece quando todas as páginas estão prontas. */
+export async function addChapter(chapter: NewChapter, body: ReadableStream<Uint8Array>) {
+  const db = getDb();
+  const { seriesId, number, title, language } = chapter;
+  const [owner] = await db.select({ id: series.id }).from(series).where(eq(series.id, seriesId));
+  if (!owner) throw new UploadError('noSeries');
+  if (!chapter.replace && (await findEdition(chapter))) throw new UploadError('exists');
+
+  const editionId = uuidv7();
+  const folder = await mkdtemp(path.join(tmpdir(), 'mangafuki-'));
+  try {
+    const file = path.join(folder, 'capitulo.zip');
+    await receive(body, file);
+
+    const rows: (typeof pages.$inferInsert)[] = [];
+    for await (const { bytes, extension, ...image } of readPages(file)) {
+      const position = rows.length + 1;
+      const storageKey = `${editionFolder(editionId)}/${position}.${extension}`;
+      await putFile(storageKey, bytes);
+      rows.push({ id: uuidv7(), editionId, position, storageKey, ...image });
+    }
+
+    const { chapterId, languages, replaced } = await db.transaction(async (tx) => {
+      const [saved] = await tx
+        .insert(chapters)
+        .values({ id: uuidv7(), seriesId, number, title })
+        .onConflictDoUpdate({
+          target: [chapters.seriesId, chapters.number],
+          // Repete o número para o banco devolver e travar a linha. Um título vazio não apaga o atual.
+          set: { number, ...(title && { title }) },
+        })
+        .returning({ id: chapters.id });
+      if (!saved) throw new Error('O capítulo não foi gravado.');
+      const current = await tx.select().from(editions).where(eq(editions.chapterId, saved.id));
+      const old = current.find((edition) => edition.language === language);
+      if (old) {
+        if (!chapter.replace) throw new UploadError('exists');
+        await tx.delete(editions).where(eq(editions.id, old.id));
+      }
+      await tx.insert(editions).values({
+        id: editionId,
+        chapterId: saved.id,
+        language,
+        rightsConfirmedBy: chapter.confirmedBy,
+        numberCorrected: numberFromFileName(chapter.fileName) !== number,
+      });
+      await tx.insert(pages).values(rows);
+      await tx.update(series).set({ updatedAt: new Date() }).where(eq(series.id, seriesId));
+      return {
+        chapterId: saved.id,
+        languages: [...new Set([...current.map((edition) => edition.language), language])],
+        replaced: old?.id,
+      };
+    });
+    if (replaced) await removeFiles(editionFolder(replaced));
+    return { id: chapterId, state: chapterState(languages), pages: rows.map((page) => page.id) };
+  } catch (error) {
+    await removeFiles(editionFolder(editionId));
+    throw error;
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+}

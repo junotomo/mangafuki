@@ -2,7 +2,7 @@
 
 Site para ler mangás, acompanhar capítulos novos e conversar sobre eles.
 
-> Em construção. O site já tem três idiomas, tema claro e escuro e contas de leitor. A biblioteca e o leitor vêm em seguida.
+> Em construção. O site já tem três idiomas, tema claro e escuro, contas e envio de capítulos pelo administrador. A biblioteca e o leitor vêm em seguida.
 
 ## Como vai funcionar
 
@@ -20,7 +20,7 @@ Next.js, React e TypeScript, com os componentes do [mangafuki-ds](https://github
 
 ## Desenvolver
 
-O site fica em `apps/web`. Ele precisa do Node 22 ou mais novo e do Docker, que roda o banco de dados.
+O site fica em `apps/web`. Ele precisa do Node 22.18 ou mais novo e do Docker, que roda o banco de dados.
 
 ```bash
 cd apps/web
@@ -31,7 +31,7 @@ npm run db:migrate
 npm run dev
 ```
 
-Abra http://localhost:3000. Em desenvolvimento, o e-mail de recuperar a senha aparece no terminal. Antes de enviar uma mudança, rode `npm run check`, que confere os tipos, roda os testes, gera o site e testa as telas no navegador. Na primeira vez, instale o navegador dos testes com `npx playwright install chromium`.
+Abra http://localhost:3000. Em desenvolvimento, o e-mail de recuperar a senha aparece no terminal. Para adicionar capítulos, crie uma conta no site e rode `npm run admin -- seu@email.com`. As imagens enviadas ficam na pasta `storage`. Antes de enviar uma mudança, rode `npm run check`, que confere os tipos, roda os testes, gera o site e testa as telas no navegador. Na primeira vez, instale o navegador dos testes com `npx playwright install chromium`.
 
 Os textos das telas ficam em `apps/web/messages`, um arquivo por idioma. Um teste falha se faltar uma chave. O `mangafuki-ds` ainda não está no npm, por isso o pacote fica em `apps/web/vendor`.
 

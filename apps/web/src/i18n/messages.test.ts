@@ -9,7 +9,7 @@ type Tree = { [key: string]: string | Tree };
 function entries(tree: Tree, prefix = ''): [string, string[]][] {
   return Object.entries(tree).flatMap(([key, value]) =>
     typeof value === 'string'
-      ? [[prefix + key, (value.match(/\{\w+/g) ?? []).sort()] as [string, string[]]]
+      ? [[prefix + key, (value.match(/\{\w+(?=[,}])/g) ?? []).sort()] as [string, string[]]]
       : entries(value, `${prefix}${key}.`),
   );
 }

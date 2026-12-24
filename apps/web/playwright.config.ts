@@ -1,6 +1,8 @@
 import { defineConfig } from '@playwright/test';
 
 const port = 3100;
+export const databaseUrl =
+  process.env.TEST_DATABASE_URL ?? 'postgres://mangafuki:mangafuki@localhost:5432/mangafuki_test';
 export const outbox = `${import.meta.dirname}/test-results/emails.jsonl`;
 
 export default defineConfig({
@@ -17,11 +19,11 @@ export default defineConfig({
   webServer: {
     command: `npm run db:migrate && npm run start -- --port ${port}`,
     env: {
-      DATABASE_URL:
-        process.env.TEST_DATABASE_URL ?? 'postgres://mangafuki:mangafuki@localhost:5432/mangafuki_test',
+      DATABASE_URL: databaseUrl,
       BETTER_AUTH_URL: `http://localhost:${port}`,
       BETTER_AUTH_SECRET: 'segredo-so-para-os-testes-0000000',
       MAIL_OUTBOX: outbox,
+      STORAGE_DIR: `${import.meta.dirname}/test-results/storage`,
     },
     url: `http://localhost:${port}/pt-BR`,
     reuseExistingServer: !process.env.CI,

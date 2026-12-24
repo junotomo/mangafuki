@@ -85,7 +85,8 @@
     padding-inline: var(--mf-space-4);
   }
 
-  .menu {
+  .menu,
+  .tools .add {
     display: none;
   }
 }

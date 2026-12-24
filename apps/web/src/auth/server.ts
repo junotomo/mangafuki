@@ -45,6 +45,10 @@ function createAuth() {
         await sendMail({ to: user.email, subject: t('resetSubject'), text: t('resetText', { url }) });
       },
     },
+    user: {
+      // `input: false` impede que alguém escolha o próprio papel pela API.
+      additionalFields: { role: { type: 'string', input: false, defaultValue: 'reader' } },
+    },
     socialProviders: hasGoogle()
       ? {
           google: {

@@ -1,0 +1,43 @@
+import 'server-only';
+import { validate } from 'uuid';
+import { readFile } from '@/storage';
+import { canManage, getViewer, type Viewer } from './access';
+import { UploadError } from './archive';
+import type { UploadProblem } from './rules';
+
+const statuses: Partial<Record<UploadProblem, number>> = {
+  noRights: 403,
+  noSeries: 404,
+  exists: 409,
+  tooLarge: 413,
+};
+
+/** Roda uma ação só do administrador e traduz os envios recusados em respostas. */
+export async function asAdmin(request: Request, action: (adminId: string) => Promise<unknown>) {
+  const viewer = await getViewer(request.headers);
+  if (!canManage(viewer)) return Response.json({ problem: 'forbidden' }, { status: viewer ? 403 : 401 });
+  try {
+    return Response.json(await action(viewer.id), { status: 201 });
+  } catch (error) {
+    if (!(error instanceof UploadError)) throw error;
+    const { problem } = error;
+    return Response.json({ problem }, { status: statuses[problem] ?? 400 });
+  }
+}
+
+type FindFile = (id: string, viewer: Viewer) => Promise<{ key: string; contentType: string } | null>;
+
+/** Entrega uma imagem depois de aplicar a regra de acesso. */
+export async function sendImage(request: Request, id: string, find: FindFile) {
+  const found = validate(id) ? await find(id, await getViewer(request.headers)) : null;
+  const file = found && (await readFile(found.key));
+  if (!file) return new Response(null, { status: 404 });
+  return new Response(file.body, {
+    headers: {
+      'Content-Type': found.contentType,
+      'Content-Length': String(file.size),
+      'Cache-Control': 'private, max-age=3600',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+}
