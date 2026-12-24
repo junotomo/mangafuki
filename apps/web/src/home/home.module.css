@@ -166,9 +166,16 @@
 }
 
 .latest,
-.top {
+.top,
+.upcoming {
   display: flex;
   flex-direction: column;
+  gap: var(--mf-space-4);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
   gap: var(--mf-space-4);
 }
 
@@ -242,6 +249,10 @@
 }
 
 @media (max-width: 640px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .banner {
     grid-template-columns: 5.5rem minmax(0, 1fr);
     gap: var(--mf-space-3);

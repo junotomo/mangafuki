@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
-import { chapterFile, image, newEmail, password, sendChapter, signUp, signUpAdmin, useOwnAddress } from './helpers';
+import { chapterFile, createSeries, image, newEmail, password, sendChapter, signUp, signUpAdmin, useOwnAddress } from './helpers';
 
 test.beforeEach(({ context }) => useOwnAddress(context));
 
@@ -68,6 +68,24 @@ test('a busca acha pelo título em japonês e abre o mangá', async ({ page }) =
   await search(page).fill(`雨の配達人${mark}`);
   await read.click();
   await expect(page.getByRole('img', { name: 'Página 1 de 2' })).toBeVisible();
+});
+
+test('um mangá sem capítulos aparece no Início, na biblioteca e na busca, sem botão de ler', async ({ page }) => {
+  const title = `O farol ${randomUUID().slice(0, 8)}`;
+  await signUpAdmin(page);
+  expect((await createSeries(page.request, title)).status()).toBe(201);
+  await page.context().clearCookies();
+  await page.goto('/pt-BR/biblioteca');
+  const card = page.getByRole('article').filter({ hasText: title });
+  await expect(card).toContainText('Nenhum capítulo ainda');
+  await expect(card.getByRole('link')).toHaveCount(1);
+  await search(page).fill(title);
+  await expect(page.getByRole('status').filter({ hasText: '1 mangá encontrado' })).toHaveCount(1);
+  await expect(page.getByRole('link', { name: `Ler ${title}` })).toHaveCount(0);
+  await page.goto('/pt-BR');
+  await page.getByRole('region', { name: 'Para conhecer' }).getByRole('link', { name: title }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+  await expect(page.getByText('Nenhum capítulo ainda')).toBeVisible();
 });
 
 test('a busca que falha avisa', async ({ page }) => {

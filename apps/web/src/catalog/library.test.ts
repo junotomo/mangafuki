@@ -50,6 +50,12 @@ describe('biblioteca', () => {
   });
 });
 
+test('um mangá sem capítulo só sai com um filtro de idioma', () => {
+  const empty = [item('Novo', { chapterCount: 0, firstChapter: null, languages: [] })];
+  const shown = (idioma: string) => titles(filterCatalog(empty, readFilter({ idioma }), 'pt-BR', now));
+  expect([shown('any'), shown('ja'), shown('en')]).toEqual([['Novo'], [], []]);
+});
+
 describe('busca', () => {
   const search = (text: string, limit = 8) => titles(searchCatalog(items, text, limit));
   test('acha por parte do nome, e os que começam com o texto vêm antes', () => {

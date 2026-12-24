@@ -13,7 +13,8 @@ interface Hit {
   id: string;
   title: string;
   originalTitle: string | null;
-  number: number;
+  /** `null` se ainda não há capítulo. */
+  number: number | null;
 }
 
 /** Busca do topo. Mostra os mangás enquanto a pessoa digita. */
@@ -113,11 +114,13 @@ export function Search() {
                       {originalTitle && <span lang="ja">{originalTitle}</span>}
                     </span>
                   </Link>
-                  <Button asChild size="sm">
-                    <ChapterLink series={id} number={number} aria-label={t('read', { title, number })}>
-                      {tSeries('short', { number })}
-                    </ChapterLink>
-                  </Button>
+                  {number !== null && (
+                    <Button asChild size="sm">
+                      <ChapterLink series={id} number={number} aria-label={t('read', { title, number })}>
+                        {tSeries('short', { number })}
+                      </ChapterLink>
+                    </Button>
+                  )}
                 </li>
               ))}
             </ul>

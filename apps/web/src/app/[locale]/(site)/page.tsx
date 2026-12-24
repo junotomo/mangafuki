@@ -1,4 +1,4 @@
-import { Button } from 'mangafuki-ds';
+import { Button, SeriesCard } from 'mangafuki-ds';
 import type { Locale } from 'next-intl';
 import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server';
 import { headers } from 'next/headers';
@@ -17,6 +17,7 @@ import { listVisited } from '@/reading/server';
 
 const BANNER = 6;
 const TOP = 10;
+const UPCOMING = 24;
 
 export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const { locale } = await params;
@@ -38,10 +39,15 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   ]);
   const slides = popular.flatMap(({ id }): Slide[] => {
     const item = catalog.find((other) => other.id === id);
-    if (!item) return [];
-    const { title, description, languages, last, firstChapter } = item;
-    return [{ id, title, description, languages, number: last?.number ?? firstChapter, started: last !== null }];
+    const number = item?.last?.number ?? item?.firstChapter;
+    if (!item || number == null) return [];
+    const { title, description, languages, last } = item;
+    return [{ id, title, description, languages, number, started: last !== null }];
   });
+  const upcoming = catalog
+    .filter(({ firstChapter }) => firstChapter === null)
+    .sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime())
+    .slice(0, UPCOMING);
   return (
     <>
       <h1 className={slides.length > 0 ? home.srOnly : undefined}>{t('title')}</h1>
@@ -69,9 +75,8 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
           </ul>
         </>
       )}
-      {latest.length === 0 ? (
-        <p>{t('empty')}</p>
-      ) : (
+      {catalog.length === 0 && <p>{t('empty')}</p>}
+      {latest.length > 0 && (
         <div className={home.columns}>
           <section className={home.latest}>
             <h2>{t('latest')}</h2>
@@ -109,6 +114,23 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
           </section>
           <TopTen ranking={{ week, month, year }} />
         </div>
+      )}
+      {upcoming.length > 0 && (
+        <section className={home.upcoming} aria-labelledby="para-conhecer">
+          <h2 id="para-conhecer">{t('upcoming')}</h2>
+          <div className={home.cards}>
+            {upcoming.map(({ id, title, originalTitle }) => (
+              <SeriesCard
+                key={id}
+                title={<Link href={`/manga/${id}`}>{title}</Link>}
+                headingLevel={3}
+                coverSrc={`/api/capas/${id}`}
+              >
+                {originalTitle && <span lang="ja">{originalTitle}</span>}
+              </SeriesCard>
+            ))}
+          </div>
+        </section>
       )}
     </>
   );

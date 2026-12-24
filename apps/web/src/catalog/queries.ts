@@ -166,7 +166,7 @@ export async function findChapterPages(
   return result;
 }
 
-/** Todos os mangás com capítulo. O catálogo é de um administrador só, então cabe em uma lista. */
+/** Todos os mangás, mesmo os que ainda não têm capítulo. O catálogo é de um administrador só, então cabe em uma lista. */
 export async function listCatalog(viewer: Viewer): Promise<CatalogItem[]> {
   if (!canRead(viewer)) return [];
   const db = getDb();
@@ -180,11 +180,11 @@ export async function listCatalog(viewer: Viewer): Promise<CatalogItem[]> {
         updatedAt: series.updatedAt,
         chapterCount: countDistinct(chapters.id),
         firstChapter: min(chapters.number),
-        languages: sql<PageLanguage[]>`array_agg(distinct ${editions.language})`,
+        languages: sql<PageLanguage[]>`array_remove(array_agg(distinct ${editions.language}), null)`,
       })
       .from(series)
-      .innerJoin(chapters, eq(chapters.seriesId, series.id))
-      .innerJoin(editions, eq(editions.chapterId, chapters.id))
+      .leftJoin(chapters, eq(chapters.seriesId, series.id))
+      .leftJoin(editions, eq(editions.chapterId, chapters.id))
       .groupBy(series.id),
     viewer
       ? db
@@ -200,7 +200,7 @@ export async function listCatalog(viewer: Viewer): Promise<CatalogItem[]> {
   const last = new Map(read.map(({ seriesId, ...reading }) => [seriesId, reading]));
   return rows.map((row) => ({
     ...row,
-    firstChapter: Number(row.firstChapter),
+    firstChapter: row.firstChapter === null ? null : Number(row.firstChapter),
     last: last.get(row.id) ?? null,
     favorite: liked.some(({ id }) => id === row.id),
   }));

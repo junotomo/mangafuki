@@ -18,6 +18,7 @@
     "title": "Início",
     "empty": "Ainda não há mangás por aqui.",
     "latest": "Últimas atualizações",
+    "upcoming": "Para conhecer",
     "visited": "Últimos visitados",
     "resume": "Ler {title}, Cap. {number, number, ::group-off}"
   },
@@ -204,7 +205,7 @@
   "Library": {
     "title": "Biblioteca",
     "count": "{count, plural, one {# mangá} other {# mangás}}",
-    "chapters": "{count, plural, one {# capítulo} other {# capítulos}}",
+    "chapters": "{count, plural, =0 {Nenhum capítulo ainda} one {# capítulo} other {# capítulos}}",
     "show": "Mostrar",
     "all": "Todos",
     "favorites": "Favoritos",

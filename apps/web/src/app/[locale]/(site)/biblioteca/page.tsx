@@ -60,7 +60,7 @@ export default async function LibraryPage({ params, searchParams }: Props) {
       <div className={styles.grid}>
         {items.map(({ id, title, originalTitle, chapterCount, firstChapter, languages, last }) => {
           const number = last?.number ?? firstChapter;
-          const action = tSeries(last ? 'resume' : 'read', { number });
+          const action = number !== null && tSeries(last ? 'resume' : 'read', { number });
           return (
             <SeriesCard
               key={id}
@@ -71,11 +71,13 @@ export default async function LibraryPage({ params, searchParams }: Props) {
               {originalTitle && <span lang="ja">{originalTitle}</span>}
               <span>{t('chapters', { count: chapterCount })}</span>
               <Languages languages={languages} />
-              <Button asChild size="sm" className={styles.read}>
-                <ChapterLink series={id} number={number} aria-label={`${action}, ${title}`}>
-                  {action}
-                </ChapterLink>
-              </Button>
+              {number !== null && (
+                <Button asChild size="sm" className={styles.read}>
+                  <ChapterLink series={id} number={number} aria-label={`${action}, ${title}`}>
+                    {action}
+                  </ChapterLink>
+                </Button>
+              )}
             </SeriesCard>
           );
         })}

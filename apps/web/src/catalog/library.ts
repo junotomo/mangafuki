@@ -1,6 +1,6 @@
 import type { PageLanguage } from './rules';
 
-/** Mangá com capítulo, do jeito que a biblioteca e a busca mostram. */
+/** Mangá do jeito que a biblioteca e a busca mostram. */
 export interface CatalogItem {
   id: string;
   title: string;
@@ -8,7 +8,8 @@ export interface CatalogItem {
   description: string | null;
   updatedAt: Date;
   chapterCount: number;
-  firstChapter: number;
+  /** `null` se ainda não há capítulo. */
+  firstChapter: number | null;
   languages: PageLanguage[];
   /** Último capítulo que a pessoa abriu. */
   last: { number: number; readAt: Date } | null;
@@ -21,7 +22,7 @@ export const orders = ['updated', 'title', 'chapters'] as const;
 
 export interface LibraryFilter {
   show: (typeof shows)[number];
-  /** `ja` são os mangás sem nenhuma página em inglês. */
+  /** `ja` são os mangás que só têm páginas em japonês. */
   language: (typeof languageFilters)[number];
   order: (typeof orders)[number];
 }
@@ -64,7 +65,7 @@ export function filterCatalog(
       if (show === 'favorites') return favorite;
       return show === 'all' || (last && now.getTime() - last.readAt.getTime() < RECENT_MS);
     })
-    .filter(({ languages }) => language === 'any' || languages.includes('en') === (language === 'en'))
+    .filter(({ languages }) => language === 'any' || (languages.includes('en') ? 'en' : languages[0]) === language)
     .sort((a, b) => compare(a, b) || byTitle.compare(a.title, b.title));
 }
 
