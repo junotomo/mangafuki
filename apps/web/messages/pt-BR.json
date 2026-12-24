@@ -275,5 +275,18 @@
     "confirm": "Excluir",
     "forbidden": "Só o administrador pode excluir. Entre de novo na sua conta.",
     "failed": "Não deu certo. Tente de novo."
+  },
+  "Reports": {
+    "title": "Denúncias",
+    "waiting": "{count, plural, =0 {Nenhum comentário para analisar.} one {# comentário para analisar.} other {# comentários para analisar.}}",
+    "open": "Ver denúncias",
+    "by": "Comentário de {author}",
+    "count": "{count, plural, one {# denúncia} other {# denúncias}}",
+    "keep": "Manter comentário",
+    "remove": "Excluir comentário",
+    "removeQuestion": "Excluir o comentário de {author}?",
+    "removeExplanation": "O comentário será apagado para todos. Não dá para desfazer.",
+    "more": "Resolva estes para ver os próximos.",
+    "forbidden": "Só o administrador pode resolver denúncias. Entre de novo na sua conta."
   }
 }

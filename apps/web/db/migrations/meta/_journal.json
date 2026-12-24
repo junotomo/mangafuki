@@ -57,6 +57,13 @@
       "when": 1798133603768,
       "tag": "0007_favoritos_e_avisos",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798134375733,
+      "tag": "0008_denuncias_resolvidas",
+      "breakpoints": true
     }
   ]
 }

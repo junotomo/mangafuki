@@ -275,5 +275,18 @@
     "confirm": "Delete",
     "forbidden": "Only the administrator can delete. Sign in again.",
     "failed": "Something went wrong. Try again."
+  },
+  "Reports": {
+    "title": "Reports",
+    "waiting": "{count, plural, =0 {No comments to review.} one {# comment to review.} other {# comments to review.}}",
+    "open": "See reports",
+    "by": "Comment by {author}",
+    "count": "{count, plural, one {# report} other {# reports}}",
+    "keep": "Keep comment",
+    "remove": "Delete comment",
+    "removeQuestion": "Delete the comment by {author}?",
+    "removeExplanation": "The comment will be deleted for everyone. This can’t be undone.",
+    "more": "Review these to see the next ones.",
+    "forbidden": "Only the administrator can review reports. Sign in again."
   }
 }

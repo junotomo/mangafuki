@@ -240,6 +240,8 @@ export const commentReports = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     createdAt: createdAt(),
+    /** O administrador leu a denúncia e manteve o comentário. */
+    dismissedAt: instant('dismissed_at'),
   },
   (table) => [primaryKey({ columns: [table.commentId, table.reporterId] })],
 );

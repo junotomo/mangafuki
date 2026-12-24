@@ -275,5 +275,18 @@
     "confirm": "Eliminar",
     "forbidden": "Solo el administrador puede eliminar. Entra de nuevo en tu cuenta.",
     "failed": "Algo salió mal. Inténtalo de nuevo."
+  },
+  "Reports": {
+    "title": "Denuncias",
+    "waiting": "{count, plural, =0 {Ningún comentario por revisar.} one {# comentario por revisar.} other {# comentarios por revisar.}}",
+    "open": "Ver denuncias",
+    "by": "Comentario de {author}",
+    "count": "{count, plural, one {# denuncia} other {# denuncias}}",
+    "keep": "Mantener comentario",
+    "remove": "Eliminar comentario",
+    "removeQuestion": "¿Eliminar el comentario de {author}?",
+    "removeExplanation": "El comentario se borrará para todos. No se puede deshacer.",
+    "more": "Resuelve estos para ver los siguientes.",
+    "forbidden": "Solo el administrador puede resolver denuncias. Entra de nuevo en tu cuenta."
   }
 }
