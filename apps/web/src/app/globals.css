@@ -53,6 +53,13 @@ main:focus {
   outline: none;
 }
 
+.credit {
+  padding: var(--mf-space-4) var(--mf-space-6);
+  color: var(--mf-text-muted);
+  font: var(--mf-text-small);
+  text-align: center;
+}
+
 .skip {
   position: absolute;
   z-index: 10;

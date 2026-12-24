@@ -7,7 +7,7 @@ interface MangadexFactsProps {
   chapter: number | null;
 }
 
-/** Nota e último capítulo no MangaDex. O que ele não informa não aparece. O crédito fica na página do mangá. */
+/** Nota e último capítulo no MangaDex. O que ele não informa não aparece. O crédito fica no rodapé. */
 export function MangadexFacts({ rating, chapter }: MangadexFactsProps) {
   const t = useTranslations('Mangadex');
   return (

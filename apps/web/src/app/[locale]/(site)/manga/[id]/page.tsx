@@ -73,16 +73,6 @@ export default async function SeriesPage({ params }: PageProps<'/[locale]/manga/
               )}
             </dl>
           )}
-          {series.mangadexId && (
-            <a
-              className={styles.source}
-              href={`https://mangadex.org/title/${series.mangadexId}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {t('mangadex')}
-            </a>
-          )}
           <Languages languages={allLanguages(series.chapters)} />
           <p className={styles.muted}>{t('chapterCount', { count: series.chapters.length })}</p>
           <div className={styles.actions}>

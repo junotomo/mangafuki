@@ -214,12 +214,6 @@
   overflow-wrap: anywhere;
 }
 
-.source {
-  padding-block: var(--mf-space-2);
-  color: var(--mf-text);
-  font: var(--mf-text-small);
-}
-
 .facts {
   display: flex;
   flex-direction: column;

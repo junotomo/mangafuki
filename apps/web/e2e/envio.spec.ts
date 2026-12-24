@@ -277,10 +277,7 @@ test('a busca preenche o mangá, e os dados aparecem para os leitores', async ({
   const id = await page.getByLabel('Mangá', { exact: true }).inputValue();
   await page.goto(`/en/manga/${id}`);
   await expect(page.getByRole('definition')).toHaveText(['Mika Sato', 'Slice of life, Seinen']);
-  await expect(page.getByRole('link', { name: 'Details from MangaDex.' })).toHaveAttribute(
-    'href',
-    'https://mangadex.org/title/0f3b1c1e-1111-4222-8333-444455556666',
-  );
+  await expect(page.getByRole('contentinfo')).toHaveText('Manga details: MangaDex');
   const cover = await sharp(await (await page.request.get(`/api/capas/${id}`)).body()).metadata();
   expect(cover.width).toBe(512);
 });

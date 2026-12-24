@@ -169,8 +169,7 @@
     "none": "No chapters match this filter.",
     "resume": "Continue: ch. {number, number, ::group-off}",
     "authors": "Authors",
-    "genres": "Genres",
-    "mangadex": "Details from MangaDex. See the work there (opens in a new tab)"
+    "genres": "Genres"
   },
   "Reader": {
     "back": "Back to the manga",
@@ -203,6 +202,7 @@
     "read": "Read {title}, Ch. {number, number, ::group-off}"
   },
   "Mangadex": {
+    "credit": "Manga details: MangaDex",
     "ratingLabel": "Rating",
     "rating": "{rating, number, ::.00}",
     "chapter": "Ch. {number, number, ::group-off}"

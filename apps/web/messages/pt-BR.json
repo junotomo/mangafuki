@@ -169,8 +169,7 @@
     "none": "Nenhum capítulo com este filtro.",
     "resume": "Continuar: cap. {number, number, ::group-off}",
     "authors": "Autores",
-    "genres": "Gêneros",
-    "mangadex": "Dados do MangaDex. Ver a obra lá (abre em outra aba)"
+    "genres": "Gêneros"
   },
   "Reader": {
     "back": "Voltar para o mangá",
@@ -203,6 +202,7 @@
     "read": "Ler {title}, Cap. {number, number, ::group-off}"
   },
   "Mangadex": {
+    "credit": "Dados dos mangás: MangaDex",
     "ratingLabel": "Nota",
     "rating": "{rating, number, ::.00}",
     "chapter": "Cap. {number, number, ::group-off}"
