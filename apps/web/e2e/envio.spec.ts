@@ -1,43 +1,21 @@
-import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
-import { type APIRequestContext, expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import sharp from 'sharp';
-import { databaseUrl } from '../playwright.config';
-import { newEmail, signUp, useOwnAddress } from './helpers';
+import {
+  chapterFile,
+  createSeries,
+  image,
+  newEmail,
+  sendChapter,
+  signUp,
+  signUpAdmin,
+  upload,
+  useOwnAddress,
+} from './helpers';
 import { zip } from './zip';
 
 test.beforeEach(({ context }) => useOwnAddress(context));
-
-/** Página lisa. A largura identifica cada uma. */
-const image = (width: number, format: 'png' | 'jpeg' | 'webp' = 'png') =>
-  sharp({ create: { width, height: 30, channels: 3, background: '#a4dded' } })
-    .toFormat(format)
-    .toBuffer();
-
-const chapterFile = async () => zip({ '1.png': await image(21), '2.png': await image(22) });
-const upload = (name: string, buffer: Buffer) => ({ name, mimeType: 'application/octet-stream', buffer });
-
-async function signUpAdmin(page: Page) {
-  const email = newEmail();
-  await signUp(page, email, 'Ana');
-  execFileSync('node', ['scripts/admin.ts', email], {
-    env: { ...process.env, DATABASE_URL: databaseUrl },
-  });
-}
-
-async function createSeries(request: APIRequestContext, title: string, rights = 'yes') {
-  return request.post('/api/mangas', {
-    multipart: { title, rights, cover: { name: 'capa.png', mimeType: 'image/png', buffer: await image(20) } },
-  });
-}
-
-const sendChapter = (request: APIRequestContext, params: Record<string, string>, data: Buffer) =>
-  request.post('/api/capitulos', {
-    params: { number: '1', language: 'ja', rights: 'yes', file: 'cap 1.cbz', ...params },
-    headers: { 'content-type': 'application/octet-stream' },
-    data,
-  });
 
 const row = (page: Page, file: string) => page.getByRole('listitem', { name: file });
 
@@ -97,6 +75,38 @@ test('uma falha de rede permite tentar de novo', async ({ page }) => {
   await page.unrouteAll();
   await page.getByRole('button', { name: 'Adicionar 1 capítulo' }).click();
   await expect(row(page, 'cap 2.cbz').getByText('Adicionado')).toBeVisible();
+});
+
+test('a permissão de trocar páginas não passa para outro idioma', async ({ page }) => {
+  await signUpAdmin(page);
+  const { id: series, title } = await (await createSeries(page.request, `Mangá ${newEmail()}`)).json();
+  for (const language of ['ja', 'en']) await sendChapter(page.request, { series, language }, await chapterFile());
+  await page.goto('/pt-BR/adicionar');
+  await page.getByLabel('Mangá', { exact: true }).selectOption(title);
+  await page.getByLabel('Arquivos dos capítulos').setInputFiles(upload('cap 1.cbz', await chapterFile()));
+  await page.getByLabel('A obra é autorizada').check();
+  const replace = page.getByLabel('Este capítulo já existe');
+  await replace.check();
+  await page.getByRole('radio', { name: 'English' }).click();
+  await expect(replace).not.toBeChecked();
+  await expect(page.getByRole('button', { name: 'Adicionar 1 capítulo' })).toBeDisabled();
+});
+
+test('sessão encerrada no meio do envio explica e aceita nova tentativa', async ({ page, context }) => {
+  await signUpAdmin(page);
+  const { title } = await (await createSeries(page.request, `Mangá ${newEmail()}`)).json();
+  await page.goto('/pt-BR/adicionar');
+  await page.getByLabel('Mangá', { exact: true }).selectOption(title);
+  await page.getByLabel('Arquivos dos capítulos').setInputFiles(upload('cap 1.cbz', await chapterFile()));
+  await page.getByLabel('A obra é autorizada').check();
+  const session = await context.cookies();
+  await context.clearCookies();
+  const submit = page.getByRole('button', { name: 'Adicionar 1 capítulo' });
+  await submit.click();
+  await expect(row(page, 'cap 1.cbz').getByText('Sua sessão terminou.')).toBeVisible();
+  await context.addCookies(session);
+  await submit.click();
+  await expect(row(page, 'cap 1.cbz').getByText('Adicionado')).toBeVisible();
 });
 
 test('as páginas abrem sem conta, na ordem e sem alteração', async ({ page, playwright, baseURL }) => {
@@ -175,12 +185,17 @@ test('a API explica por que recusou um envio', async ({ page }) => {
   const { id: series } = await (await createSeries(page.request, 'Recusas')).json();
   const good = await chapterFile();
   const cut = await image(500, 'jpeg');
+  const brokenIndex = Buffer.from(good);
+  brokenIndex[good.indexOf('PK\x01\x02')] = 0;
   const cases: [Record<string, string>, Buffer, number, string][] = [
     [{ rights: 'no' }, good, 403, 'noRights'],
     [{ number: 'x' }, good, 400, 'badRequest'],
     [{ language: 'fr' }, good, 400, 'badRequest'],
     [{ series: '019b0000-0000-7000-8000-000000000000' }, good, 404, 'noSeries'],
     [{}, Buffer.from('nada'), 400, 'corrupt'],
+    [{}, zip({ '../1.png': await image(21) }), 400, 'corrupt'],
+    [{}, zip({ '/cap/1.png': await image(21) }), 400, 'corrupt'],
+    [{}, brokenIndex, 400, 'corrupt'],
     [{}, zip({ 'leia.txt': Buffer.from('oi') }), 400, 'noImages'],
     [{}, zip({ '1.jpg': Buffer.from('<svg/>') }), 400, 'badImage'],
     [{}, zip({ '1.jpg': cut.subarray(0, cut.length - 40) }), 400, 'badImage'],

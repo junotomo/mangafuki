@@ -82,11 +82,12 @@ export async function addChapter(chapter: NewChapter, body: ReadableStream<Uint8
 
   const editionId = uuidv7();
   const folder = await mkdtemp(path.join(tmpdir(), 'mangafuki-'));
+  const rows: (typeof pages.$inferInsert)[] = [];
+  let saved: { chapterId: string; languages: PageLanguage[]; replaced?: string };
   try {
     const file = path.join(folder, 'capitulo.zip');
     await receive(body, file);
 
-    const rows: (typeof pages.$inferInsert)[] = [];
     for await (const { bytes, extension, ...image } of readPages(file)) {
       const position = rows.length + 1;
       const storageKey = `${editionFolder(editionId)}/${position}.${extension}`;
@@ -94,8 +95,8 @@ export async function addChapter(chapter: NewChapter, body: ReadableStream<Uint8
       rows.push({ id: uuidv7(), editionId, position, storageKey, ...image });
     }
 
-    const { chapterId, languages, replaced } = await db.transaction(async (tx) => {
-      const [saved] = await tx
+    saved = await db.transaction(async (tx) => {
+      const [row] = await tx
         .insert(chapters)
         .values({ id: uuidv7(), seriesId, number, title })
         .onConflictDoUpdate({
@@ -104,8 +105,8 @@ export async function addChapter(chapter: NewChapter, body: ReadableStream<Uint8
           set: { number, ...(title && { title }) },
         })
         .returning({ id: chapters.id });
-      if (!saved) throw new Error('O capítulo não foi gravado.');
-      const current = await tx.select().from(editions).where(eq(editions.chapterId, saved.id));
+      if (!row) throw new Error('O capítulo não foi gravado.');
+      const current = await tx.select().from(editions).where(eq(editions.chapterId, row.id));
       const old = current.find((edition) => edition.language === language);
       if (old) {
         if (!chapter.replace) throw new UploadError('exists');
@@ -113,7 +114,7 @@ export async function addChapter(chapter: NewChapter, body: ReadableStream<Uint8
       }
       await tx.insert(editions).values({
         id: editionId,
-        chapterId: saved.id,
+        chapterId: row.id,
         language,
         rightsConfirmedBy: chapter.confirmedBy,
         numberCorrected: numberFromFileName(chapter.fileName) !== number,
@@ -121,17 +122,23 @@ export async function addChapter(chapter: NewChapter, body: ReadableStream<Uint8
       await tx.insert(pages).values(rows);
       await tx.update(series).set({ updatedAt: new Date() }).where(eq(series.id, seriesId));
       return {
-        chapterId: saved.id,
+        chapterId: row.id,
         languages: [...new Set([...current.map((edition) => edition.language), language])],
         replaced: old?.id,
       };
     });
-    if (replaced) await removeFiles(editionFolder(replaced));
-    return { id: chapterId, state: chapterState(languages), pages: rows.map((page) => page.id) };
   } catch (error) {
     await removeFiles(editionFolder(editionId));
     throw error;
   } finally {
     await rm(folder, { recursive: true, force: true });
   }
+
+  // As páginas novas já valem. Se as antigas não saírem do disco, o envio continua certo.
+  if (saved.replaced) {
+    await removeFiles(editionFolder(saved.replaced)).catch((error) =>
+      console.error('As páginas antigas não foram apagadas.', error),
+    );
+  }
+  return { id: saved.chapterId, state: chapterState(saved.languages), pages: rows.map((page) => page.id) };
 }

@@ -12,13 +12,14 @@ interface Options {
   save: (change: PreferencesChange) => Promise<Preferences>;
   /** Escolhas deste navegador, que passam para uma conta nova. */
   local: () => PreferencesChange;
-  applyTheme: (theme: Preferences['theme']) => void;
+  /** Usa neste navegador o que estava guardado na conta. */
+  apply: (preferences: Preferences) => void;
 }
 
 const nothing: SyncState = { preferences: null, failed: false };
 
 /** Mantém as preferências do navegador iguais às da conta aberta. */
-export function createSync({ load, save, local, applyTheme }: Options) {
+export function createSync({ load, save, local, apply }: Options) {
   const listeners = new Set<() => void>();
   /** `undefined` enquanto não se sabe se há uma conta aberta. */
   let user: string | null | undefined;
@@ -43,7 +44,7 @@ export function createSync({ load, save, local, applyTheme }: Options) {
         const found = (await load()) ?? (user === owner ? await save(local()) : null);
         if (user !== owner) return;
         saved = found;
-        if (saved && !pending.theme) applyTheme(saved.theme);
+        if (saved) apply({ ...saved, ...pending });
       }
       while (Object.keys(pending).length > 0) {
         sent = pending;

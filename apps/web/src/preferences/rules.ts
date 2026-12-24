@@ -1,4 +1,5 @@
 import { hasLocale, type Locale } from 'next-intl';
+import { isPageLanguage, type PageLanguage } from '@/catalog/rules';
 import { routing } from '@/i18n/routing';
 import { isThemePrefs, type ThemePrefs } from '@/theme/theme';
 
@@ -7,6 +8,8 @@ export interface Preferences {
   theme: ThemePrefs;
   /** Idioma da interface. */
   locale: Locale;
+  /** Idioma das páginas dos mangás. Não depende do idioma da interface. */
+  readingLanguage: PageLanguage;
   /** Avisar quando sair capítulo novo dos favoritos. */
   notify: boolean;
 }
@@ -16,6 +19,7 @@ export type PreferencesChange = Partial<Preferences>;
 const checks: Record<keyof Preferences, (value: unknown) => boolean> = {
   theme: isThemePrefs,
   locale: (value) => hasLocale(routing.locales, value),
+  readingLanguage: isPageLanguage,
   notify: (value) => typeof value === 'boolean',
 };
 

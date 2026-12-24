@@ -60,6 +60,7 @@ export const themeActions = {
 };
 
 /** O leitor usa isto para o horário não trocar o tema no meio de um capítulo. */
-export function useHoldTheme() {
+export function HoldTheme() {
   useEffect(() => getStore().hold(), []);
+  return null;
 }

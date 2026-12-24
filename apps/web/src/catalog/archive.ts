@@ -79,7 +79,10 @@ export async function* readPages(file: string): AsyncGenerator<CheckedImage> {
   let zip: ZipFile | undefined;
   try {
     zip = await openZip(file);
-    const entries = await listEntries(zip);
+    // O índice pode estar danificado, ou ter nomes que apontam para fora do arquivo.
+    const entries = await listEntries(zip).catch(() => {
+      throw new UploadError('corrupt');
+    });
     const names = pageNames([...entries.keys()]);
     if (names.length === 0) throw new UploadError('noImages');
     if (names.length > PAGES_MAX) throw new UploadError('tooManyPages');

@@ -5,6 +5,8 @@ import { canManage, getViewer, type Viewer } from './access';
 import { UploadError } from './archive';
 import type { UploadProblem } from './rules';
 
+const refused = (problem: UploadProblem, status: number) => Response.json({ problem }, { status });
+
 const statuses: Partial<Record<UploadProblem, number>> = {
   noRights: 403,
   noSeries: 404,
@@ -15,13 +17,12 @@ const statuses: Partial<Record<UploadProblem, number>> = {
 /** Roda uma ação só do administrador e traduz os envios recusados em respostas. */
 export async function asAdmin(request: Request, action: (adminId: string) => Promise<unknown>) {
   const viewer = await getViewer(request.headers);
-  if (!canManage(viewer)) return Response.json({ problem: 'forbidden' }, { status: viewer ? 403 : 401 });
+  if (!canManage(viewer)) return refused('forbidden', viewer ? 403 : 401);
   try {
     return Response.json(await action(viewer.id), { status: 201 });
   } catch (error) {
     if (!(error instanceof UploadError)) throw error;
-    const { problem } = error;
-    return Response.json({ problem }, { status: statuses[problem] ?? 400 });
+    return refused(error.problem, statuses[error.problem] ?? 400);
   }
 }
 

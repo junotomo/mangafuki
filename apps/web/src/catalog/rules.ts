@@ -17,6 +17,7 @@ export const PAGES_MAX = 300;
 
 /** Motivos para recusar um envio. O site mostra um texto para cada um. */
 export const uploadProblems = [
+  'forbidden',
   'badRequest',
   'noRights',
   'noSeries',

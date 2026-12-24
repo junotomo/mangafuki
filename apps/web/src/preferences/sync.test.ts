@@ -4,7 +4,12 @@ import type { Preferences, PreferencesChange } from './rules';
 import { createSync } from './sync';
 
 const light: ThemePrefs = { ...defaultPrefs, theme: 'light' };
-const inAccount: Preferences = { theme: light, locale: 'en', notify: false };
+const inAccount: Preferences = {
+  theme: light,
+  locale: 'en',
+  readingLanguage: 'en',
+  notify: false,
+};
 const settle = () => vi.waitFor(() => new Promise((done) => setTimeout(done)));
 
 /** Contas do servidor de mentira. */
@@ -35,11 +40,16 @@ beforeEach(() => {
     async save(change) {
       if (!online) throw new Error('sem conexão');
       saves.push(change);
-      const base = accounts[current] ?? { theme: defaultPrefs, locale: 'pt-BR', notify: true };
+      const base = accounts[current] ?? {
+        theme: defaultPrefs,
+        locale: 'pt-BR',
+        readingLanguage: 'en',
+        notify: true,
+      };
       return (accounts[current] = { ...base, ...change });
     },
-    local: () => ({ theme: shownTheme, locale: 'es' }),
-    applyTheme: (theme) => {
+    local: () => ({ theme: shownTheme, locale: 'es', readingLanguage: 'ja' }),
+    apply: ({ theme }) => {
       shownTheme = theme;
     },
   });
@@ -48,7 +58,12 @@ beforeEach(() => {
 test('uma conta nova recebe as escolhas do navegador', async () => {
   shownTheme = light;
   await open('bia');
-  expect(accounts.bia).toEqual({ theme: light, locale: 'es', notify: true });
+  expect(accounts.bia).toEqual({
+    theme: light,
+    locale: 'es',
+    readingLanguage: 'ja',
+    notify: true,
+  });
   expect(sync.getState().preferences).toEqual(accounts.bia);
 });
 
@@ -103,7 +118,7 @@ test('sem conexão, avisa e guarda na próxima mudança', async () => {
 
 test('sair e entrar com outra conta não mistura as escolhas', async () => {
   accounts.bia = inAccount;
-  accounts.teo = { theme: defaultPrefs, locale: 'es', notify: true };
+  accounts.teo = { ...inAccount, locale: 'es', notify: true };
   await open('bia');
   online = false;
   sync.change({ notify: true });

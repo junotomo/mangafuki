@@ -1,0 +1,1 @@
+ALTER TABLE "preferences" ADD COLUMN "reading_language" text DEFAULT 'en' NOT NULL;

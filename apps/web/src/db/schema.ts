@@ -95,6 +95,8 @@ export const preferences = pgTable('preferences', {
   darkFrom: text('dark_from').notNull().default('18:00'),
   themeManualUntil: instant('theme_manual_until'),
   locale: text('locale').$type<Locale>().notNull().default('pt-BR'),
+  /** Idioma das páginas que a pessoa prefere ler. */
+  readingLanguage: text('reading_language').$type<PageLanguage>().notNull().default('en'),
   /** Avisar quando sair capítulo novo dos favoritos. */
   notify: boolean('notify').notNull().default(true),
   updatedAt: updatedAt(),

@@ -6,6 +6,7 @@ test('aceita cada preferência sozinha ou junto com as outras', () => {
   for (const change of [
     { notify: false },
     { locale: 'es' },
+    { readingLanguage: 'ja' },
     { theme: { ...defaultPrefs, manualUntil: Date.now() } },
     { theme: defaultPrefs, locale: 'en', notify: true },
   ]) {
@@ -20,6 +21,7 @@ const invalid: unknown[] = [
   {},
   { notify: 'sim' },
   { locale: 'fr' },
+  { readingLanguage: 'es' },
   { userId: 'outra-pessoa' },
   { notify: true, constructor: true },
   { theme: 'dark' },

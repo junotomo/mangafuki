@@ -2,7 +2,7 @@
 
 Site para ler mangás, acompanhar capítulos novos e conversar sobre eles.
 
-> Em construção. O site já tem três idiomas, tema claro e escuro, contas e envio de capítulos pelo administrador. A biblioteca e o leitor vêm em seguida.
+> Em construção. O site já tem três idiomas, tema claro e escuro, contas, envio de capítulos pelo administrador e o leitor. A biblioteca, os comentários e os favoritos vêm em seguida.
 
 ## Como vai funcionar
 

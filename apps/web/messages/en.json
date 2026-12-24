@@ -15,7 +15,8 @@
   },
   "Home": {
     "title": "Home",
-    "empty": "There is no manga here yet."
+    "empty": "There is no manga here yet.",
+    "latest": "Latest updates"
   },
   "Account": {
     "title": "Account",
@@ -128,7 +129,46 @@
       "tooManyPages": "The file has more than 300 pages.",
       "badImage": "One of the pages is damaged or is not an image.",
       "exists": "This chapter already exists.",
-      "failed": "The upload failed. Try again."
+      "failed": "The upload failed. Try again.",
+      "forbidden": "Your session ended. Sign in again as the administrator in another tab, then try again."
     }
+  },
+  "Series": {
+    "chapterCount": "{count, plural, =0 {No chapters yet} one {# chapter, read right to left} other {# chapters, read right to left}}",
+    "read": "Read ch. {number, number, ::group-off}",
+    "chapters": "Chapters",
+    "show": "Show chapters",
+    "all": "All",
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "chapter": "Chapter {number, number, ::group-off}",
+    "chapterWithTitle": "Chapter {number, number, ::group-off}: {title}",
+    "short": "Ch. {number, number, ::group-off}",
+    "shortWithTitle": "Ch. {number, number, ::group-off}: {title}",
+    "pages": "{count, plural, one {# page} other {# pages}}, {when}",
+    "none": "No chapters match this filter."
+  },
+  "Reader": {
+    "back": "Back to the manga",
+    "chapter": "Chapter",
+    "nextChapter": "Next chapter",
+    "language": "Page language",
+    "mode": "Reading mode",
+    "page": "Page",
+    "scroll": "Scroll",
+    "next": "Next",
+    "previous": "Previous",
+    "nextPage": "Next page",
+    "previousPage": "Previous page",
+    "jump": "Go to page",
+    "alt": "Page {page} of {total}",
+    "end": "End",
+    "ended": "End of chapter {number, number, ::group-off}",
+    "upNext": "Next: {title}",
+    "readNext": "Read chapter {number, number, ::group-off}",
+    "last": "This is the latest chapter for now.",
+    "allChapters": "See all chapters",
+    "broken": "This page did not load.",
+    "retry": "Try again"
   }
 }

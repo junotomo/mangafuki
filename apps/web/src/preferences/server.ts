@@ -15,11 +15,13 @@ const toPreferences = (row: Row): Preferences => ({
     manualUntil: row.themeManualUntil?.getTime() ?? null,
   },
   locale: row.locale,
+  readingLanguage: row.readingLanguage,
   notify: row.notify,
 });
 
-const toColumns = ({ theme, locale, notify }: PreferencesChange) => ({
+const toColumns = ({ theme, locale, readingLanguage, notify }: PreferencesChange) => ({
   locale,
+  readingLanguage,
   notify,
   ...(theme && {
     theme: theme.theme,

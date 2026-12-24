@@ -1,5 +1,6 @@
 import 'server-only';
-import { asc, eq } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray } from 'drizzle-orm';
+import { validate } from 'uuid';
 import { getDb } from '@/db';
 import { chapters, editions, pages, series } from '@/db/schema';
 import { canRead, type Viewer } from './access';
@@ -51,4 +52,109 @@ export async function findCoverFile(seriesId: string, viewer: Viewer) {
     .from(series)
     .where(eq(series.id, seriesId));
   return cover ?? null;
+}
+
+export interface ChapterSummary {
+  number: number;
+  title: string | null;
+  createdAt: Date;
+  languages: PageLanguage[];
+  /** Páginas da versão em inglês ou, sem ela, da versão em japonês. */
+  pageCount: number;
+}
+
+export interface SeriesSummary {
+  id: string;
+  title: string;
+  originalTitle: string | null;
+  description: string | null;
+  /** Do mais novo para o mais antigo. */
+  chapters: ChapterSummary[];
+}
+
+const summary = {
+  id: series.id,
+  title: series.title,
+  originalTitle: series.originalTitle,
+  description: series.description,
+};
+
+async function withChapters(found: Omit<SeriesSummary, 'chapters'>[]): Promise<SeriesSummary[]> {
+  if (found.length === 0) return [];
+  const rows = await getDb()
+    .select({
+      id: chapters.id,
+      seriesId: chapters.seriesId,
+      number: chapters.number,
+      title: chapters.title,
+      createdAt: chapters.createdAt,
+      language: editions.language,
+      pageCount: count(pages.id),
+    })
+    .from(chapters)
+    .innerJoin(editions, eq(editions.chapterId, chapters.id))
+    .innerJoin(pages, eq(pages.editionId, editions.id))
+    .where(
+      inArray(
+        chapters.seriesId,
+        found.map(({ id }) => id),
+      ),
+    )
+    .groupBy(chapters.id, editions.id)
+    .orderBy(desc(chapters.number));
+  const byId = new Map<string, ChapterSummary & { seriesId: string }>();
+  for (const { id, language, pageCount, ...chapter } of rows) {
+    const current = byId.get(id) ?? { ...chapter, languages: [], pageCount };
+    current.languages.push(language);
+    if (language === 'en') current.pageCount = pageCount;
+    byId.set(id, current);
+  }
+  const all = [...byId.values()];
+  return found.map((item) => ({
+    ...item,
+    chapters: all.filter((chapter) => chapter.seriesId === item.id),
+  }));
+}
+
+export async function findSeries(id: string, viewer: Viewer): Promise<SeriesSummary | null> {
+  if (!canRead(viewer) || !validate(id)) return null;
+  const found = await getDb().select(summary).from(series).where(eq(series.id, id));
+  return (await withChapters(found))[0] ?? null;
+}
+
+/** Mangás com capítulo, do atualizado há menos tempo para o mais antigo. */
+export async function listLatest(viewer: Viewer, limit: number): Promise<SeriesSummary[]> {
+  if (!canRead(viewer)) return [];
+  const found = await getDb()
+    .select(summary)
+    .from(series)
+    .where(inArray(series.id, getDb().select({ id: chapters.seriesId }).from(chapters)))
+    .orderBy(desc(series.updatedAt))
+    .limit(limit);
+  return withChapters(found);
+}
+
+export interface PageImage {
+  id: string;
+  width: number;
+  height: number;
+}
+
+/** Páginas de um capítulo, por idioma e na ordem de leitura. */
+export async function findChapterPages(
+  seriesId: string,
+  number: number,
+  viewer: Viewer,
+): Promise<Partial<Record<PageLanguage, PageImage[]>>> {
+  if (!canRead(viewer)) return {};
+  const rows = await getDb()
+    .select({ language: editions.language, id: pages.id, width: pages.width, height: pages.height })
+    .from(pages)
+    .innerJoin(editions, eq(pages.editionId, editions.id))
+    .innerJoin(chapters, eq(editions.chapterId, chapters.id))
+    .where(and(eq(chapters.seriesId, seriesId), eq(chapters.number, number)))
+    .orderBy(asc(pages.position));
+  const result: Partial<Record<PageLanguage, PageImage[]>> = {};
+  for (const { language, ...page } of rows) (result[language] ??= []).push(page);
+  return result;
 }

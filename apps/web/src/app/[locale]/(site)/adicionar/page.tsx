@@ -12,16 +12,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('title') };
 }
 
-export default async function UploadPage({ params }: PageProps<'/[locale]/adicionar'>) {
+export default async function UploadPage({ params, searchParams }: PageProps<'/[locale]/adicionar'>) {
   const { locale } = await params;
   setRequestLocale(locale as Locale);
   const viewer = await getViewer(await headers());
   if (!canManage(viewer)) notFound();
   const t = await getTranslations('Upload');
+  const { manga } = await searchParams;
   return (
     <>
       <h1>{t('title')}</h1>
-      <UploadForm series={await listSeriesOptions(viewer)} />
+      <UploadForm series={await listSeriesOptions(viewer)} initial={manga} />
     </>
   );
 }

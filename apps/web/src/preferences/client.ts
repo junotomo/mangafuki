@@ -5,6 +5,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { authClient } from '@/auth/client';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
+import { DEFAULT_LANGUAGE, LANGUAGE_COOKIE, remember, rememberedLanguage } from '@/reading/choices';
 import { themeActions } from '@/theme/ThemeProvider';
 import type { Preferences, PreferencesChange } from './rules';
 import { createSync, type SyncState } from './sync';
@@ -29,10 +30,14 @@ const sync = createSync({
     const { lang } = document.documentElement;
     return {
       theme: themeActions.getPrefs(),
+      readingLanguage: rememberedLanguage() ?? DEFAULT_LANGUAGE,
       locale: hasLocale(routing.locales, lang) ? lang : routing.defaultLocale,
     };
   },
-  applyTheme: themeActions.adopt,
+  apply({ theme, readingLanguage }) {
+    themeActions.adopt(theme);
+    remember(LANGUAGE_COOKIE, readingLanguage);
+  },
 });
 
 const serverState: SyncState = { preferences: null, failed: false };

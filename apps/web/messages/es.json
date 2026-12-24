@@ -15,7 +15,8 @@
   },
   "Home": {
     "title": "Inicio",
-    "empty": "Todavía no hay mangas aquí."
+    "empty": "Todavía no hay mangas aquí.",
+    "latest": "Últimas actualizaciones"
   },
   "Account": {
     "title": "Cuenta",
@@ -128,7 +129,46 @@
       "tooManyPages": "El archivo tiene más de 300 páginas.",
       "badImage": "Una de las páginas está dañada o no es una imagen.",
       "exists": "Este capítulo ya existe.",
-      "failed": "El envío falló. Inténtalo de nuevo."
+      "failed": "El envío falló. Inténtalo de nuevo.",
+      "forbidden": "Tu sesión terminó. Vuelve a entrar como administrador en otra pestaña e inténtalo de nuevo."
     }
+  },
+  "Series": {
+    "chapterCount": "{count, plural, =0 {Todavía no hay capítulos} one {# capítulo, se lee de derecha a izquierda} other {# capítulos, se leen de derecha a izquierda}}",
+    "read": "Leer cap. {number, number, ::group-off}",
+    "chapters": "Capítulos",
+    "show": "Mostrar capítulos",
+    "all": "Todos",
+    "newest": "Más nuevos primero",
+    "oldest": "Más antiguos primero",
+    "chapter": "Capítulo {number, number, ::group-off}",
+    "chapterWithTitle": "Capítulo {number, number, ::group-off}: {title}",
+    "short": "Cap. {number, number, ::group-off}",
+    "shortWithTitle": "Cap. {number, number, ::group-off}: {title}",
+    "pages": "{count, plural, one {# página} other {# páginas}}, {when}",
+    "none": "Ningún capítulo con este filtro."
+  },
+  "Reader": {
+    "back": "Volver al manga",
+    "chapter": "Capítulo",
+    "nextChapter": "Capítulo siguiente",
+    "language": "Idioma de la página",
+    "mode": "Modo de lectura",
+    "page": "Página",
+    "scroll": "Desplazamiento",
+    "next": "Siguiente",
+    "previous": "Anterior",
+    "nextPage": "Página siguiente",
+    "previousPage": "Página anterior",
+    "jump": "Ir a la página",
+    "alt": "Página {page} de {total}",
+    "end": "Fin",
+    "ended": "Fin del capítulo {number, number, ::group-off}",
+    "upNext": "Siguiente: {title}",
+    "readNext": "Leer capítulo {number, number, ::group-off}",
+    "last": "Este es el último capítulo por ahora.",
+    "allChapters": "Ver todos los capítulos",
+    "broken": "Esta página no cargó.",
+    "retry": "Intentar de nuevo"
   }
 }

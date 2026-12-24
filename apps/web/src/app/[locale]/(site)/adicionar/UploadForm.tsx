@@ -38,12 +38,14 @@ function toRow(file: File): Row {
 }
 
 /** Envio de vários capítulos, um arquivo para cada. */
-export function UploadForm({ series }: { series: SeriesOption[] }) {
+export function UploadForm({ series, initial }: { series: SeriesOption[]; initial?: string | string[] }) {
   const t = useTranslations('Upload');
   const selectId = useId();
   const coverId = useId();
   const [options, setOptions] = useState(series);
-  const [target, setTarget] = useState(series[0]?.id ?? NEW);
+  const [target, setTarget] = useState(
+    () => (series.find(({ id }) => id === initial) ?? series[0])?.id ?? NEW,
+  );
   const [language, setLanguage] = useState<PageLanguage>('ja');
   const [rows, setRows] = useState<Row[]>([]);
   const [rights, setRights] = useState(false);
@@ -73,6 +75,9 @@ export function UploadForm({ series }: { series: SeriesOption[] }) {
 
   const change = (key: string, next: Partial<Row>) =>
     setRows((current) => current.map((row) => (row.key === key ? { ...row, ...next } : row)));
+
+  /** A permissão de trocar páginas vale só para o mangá e o idioma em que foi dada. */
+  const forgetReplace = () => setRows((current) => current.map((row) => ({ ...row, replace: false })));
 
   async function chooseSeries(form: HTMLFormElement) {
     if (target !== NEW) return target;
@@ -107,7 +112,7 @@ export function UploadForm({ series }: { series: SeriesOption[] }) {
       const problem = problemOf(error);
       // Outra pessoa pode ter enviado o mesmo capítulo depois que esta página abriu.
       if (problem === 'exists') remember();
-      const retry = problem === 'failed' || problem === 'exists';
+      const retry = problem === 'failed' || problem === 'exists' || problem === 'forbidden';
       change(row.key, { status: retry ? 'failed' : 'refused', problem });
     }
   }
@@ -170,7 +175,10 @@ export function UploadForm({ series }: { series: SeriesOption[] }) {
             className="mf-Field-control"
             id={selectId}
             value={target}
-            onChange={(event) => setTarget(event.target.value)}
+            onChange={(event) => {
+              setTarget(event.target.value);
+              forgetReplace();
+            }}
           >
             {options.map(({ id, title }) => (
               <option key={id} value={id}>
@@ -207,7 +215,10 @@ export function UploadForm({ series }: { series: SeriesOption[] }) {
           <SegmentedControl
             label={t('language')}
             value={language}
-            onValueChange={setLanguage}
+            onValueChange={(value) => {
+              setLanguage(value);
+              forgetReplace();
+            }}
             options={[
               { value: 'ja', label: 'Japanese', lang: 'en' },
               { value: 'en', label: 'English', lang: 'en' },
