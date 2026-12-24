@@ -2,19 +2,19 @@
 
 ## Resumo
 
-MangaFuki é um site que recebe páginas de mangá em japonês e devolve as mesmas páginas em inglês. A IA encontra o texto, lê o japonês, traduz com o contexto da cena, apaga o original e escreve o inglês no lugar.
+MangaFuki é um site que recebe páginas de mangá em japonês e devolve as mesmas páginas em inglês ou português. A IA encontra o texto, lê o japonês, traduz com o contexto da cena, apaga o original e escreve a tradução no lugar. A interface do site existe em português, inglês e espanhol.
 
-A primeira versão atende quem já tem as páginas e quer lê-las em inglês. A pessoa envia um capítulo, acompanha o processamento, lê no navegador e corrige as falas que ficaram ruins.
+A primeira versão atende quem já tem as páginas e quer lê-las em inglês ou português. A pessoa envia um capítulo, escolhe o idioma, acompanha o processamento, lê no navegador e corrige as falas que ficaram ruins.
 
 ## Problema
 
-Muitos mangás não têm edição em inglês. Quem não lê japonês depende de tradutores de imagem genéricos, que tratam cada balão isoladamente, perdem quem está falando e cobrem a arte com caixas de texto.
+Muitos mangás não têm edição em inglês nem em português. Quem não lê japonês depende de tradutores de imagem genéricos, que tratam cada balão isoladamente, perdem quem está falando e cobrem a arte com caixas de texto.
 
 ## Solução
 
-1. A pessoa envia imagens ou um arquivo CBZ/ZIP de um capítulo.
+1. A pessoa envia imagens ou um arquivo CBZ/ZIP de um capítulo e escolhe para qual idioma traduzir.
 2. O site processa página por página, e cada página pode ser lida assim que fica pronta.
-3. O leitor abre da direita para a esquerda e alterna entre japonês e inglês.
+3. O leitor abre da direita para a esquerda e alterna entre o japonês e as traduções prontas. Outro idioma pode ser pedido depois, sem reenviar as páginas.
 4. A pessoa clica em um balão para corrigir a tradução, sem reprocessar a imagem.
 
 ## Diferenciais
@@ -32,21 +32,22 @@ Leitores que têm mangás em japonês, não leem o idioma e querem entender a hi
 Valores iniciais, a validar com um conjunto de páginas de teste.
 
 - Pelo menos 95% dos balões com fala são detectados.
-- Pelo menos 85% das falas são aceitas sem edição por alguém que lê os dois idiomas.
+- Em cada idioma de tradução, pelo menos 85% das falas são aceitas sem edição por alguém que lê japonês e esse idioma.
 - A primeira página fica pronta em até 30 segundos, e um capítulo de 20 páginas em até 5 minutos.
-- O custo de IA por capítulo é conhecido e tem um teto.
+- O custo de IA por capítulo e por idioma é conhecido e tem um teto.
+- Todas as telas funcionam nos três idiomas da interface, sem texto cortado nem por traduzir.
 
 ## Escopo
 
-**Na v1:** envio de JPG, PNG, WebP e CBZ/ZIP; japonês para inglês; biblioteca privada; leitor; edição de falas; glossário por obra; exclusão completa dos arquivos.
+**Na v1:** envio de JPG, PNG, WebP e CBZ/ZIP; tradução do japonês para inglês e português do Brasil; interface em português, inglês e espanhol; biblioteca privada; leitor; edição de falas; glossário por obra e idioma; exclusão completa dos arquivos.
 
-**Fora da v1:** catálogo público, captura de páginas de outros sites, outros idiomas, aplicativo de celular, pagamentos, redesenho artístico de efeitos sonoros.
+**Fora da v1:** catálogo público, captura de páginas de outros sites, tradução para espanhol e outros idiomas, aplicativo de celular, pagamentos, redesenho artístico de efeitos sonoros.
 
 Cada usuário envia os próprios arquivos. Um catálogo público precisaria de autorização dos donos das obras e mudaria o escopo.
 
 ## Visão
 
-Outros idiomas, incluindo português, colaboração entre tradutores e, com autoria autorizada, publicação de obras traduzidas.
+Tradução para espanhol e outros idiomas, colaboração entre tradutores e, com autoria autorizada, publicação de obras traduzidas.
 
 ## Questões em aberto
 
