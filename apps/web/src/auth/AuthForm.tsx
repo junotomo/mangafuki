@@ -37,12 +37,20 @@ interface Props<Name extends FieldName> {
   submitLabel: string;
   /** Devolve o erro do servidor, ou nada quando deu certo. */
   onSubmit: (values: Record<Name, string>) => Promise<Failure>;
+  /** Valores que já aparecem nos campos. */
+  initial?: Partial<Record<Name, string>>;
   /** Fica entre os campos e o botão. */
   children?: ReactNode;
 }
 
 /** Formulário das telas de conta, com os mesmos campos e mensagens em todas. */
-export function AuthForm<Name extends FieldName>({ names, submitLabel, onSubmit, children }: Props<Name>) {
+export function AuthForm<Name extends FieldName>({
+  names,
+  submitLabel,
+  onSubmit,
+  initial,
+  children,
+}: Props<Name>) {
   const t = useTranslations('Auth');
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [failure, setFailure] = useState<string>();
@@ -81,6 +89,7 @@ export function AuthForm<Name extends FieldName>({ names, submitLabel, onSubmit,
           key={name}
           name={name}
           label={t(name as FieldName)}
+          defaultValue={initial?.[name]}
           error={errors[name]}
           hint={name === 'name' ? t('nameHint') : name === 'newPassword' ? t('passwordHint', { min: PASSWORD_MIN }) : undefined}
           {...fields[name]}

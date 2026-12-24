@@ -3,9 +3,10 @@
 import { SegmentedControl, TextField } from 'mangafuki-ds';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { usePreferences } from '@/preferences/client';
 import { isTime } from '@/theme/theme';
 import { themeActions, useTheme } from '@/theme/ThemeProvider';
-import styles from './Appearance.module.css';
+import styles from './conta.module.css';
 
 type Times = { lightFrom: string; darkFrom: string };
 
@@ -14,6 +15,7 @@ export function Appearance() {
   const t = useTranslations('Account');
   const locale = useLocale();
   const { prefs, theme } = useTheme();
+  const { preferences, failed } = usePreferences();
   // Guarda só horários que ainda não podem ser salvos. Os válidos vêm das preferências.
   const [draft, setDraft] = useState<Times | null>(null);
   const times = draft ?? prefs;
@@ -91,7 +93,9 @@ export function Appearance() {
       <p className={styles.hint} role="status">
         {hint()}
       </p>
-      <p className={styles.hint}>{t('device')}</p>
+      <p className={failed ? styles.failure : styles.hint} role={failed ? 'alert' : undefined}>
+        {t(failed ? 'notSaved' : preferences ? 'everywhere' : 'device')}
+      </p>
     </section>
   );
 }

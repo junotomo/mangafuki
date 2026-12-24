@@ -2,7 +2,7 @@
 
 import { createContext, type ReactNode, useContext, useEffect, useSyncExternalStore } from 'react';
 import { createThemeStore, type ThemeState, type ThemeStore } from './store';
-import { defaultPrefs, STORAGE_KEY } from './theme';
+import { defaultPrefs, STORAGE_KEY, type ThemePrefs } from './theme';
 
 let browserStore: ThemeStore | undefined;
 
@@ -51,6 +51,9 @@ export const useTheme = () => useContext(ThemeContext);
 
 /** Ações do tema, para usar em eventos e efeitos. */
 export const themeActions = {
+  getPrefs: () => getStore().getState().prefs,
+  onChoice: (listener: (prefs: ThemePrefs) => void) => getStore().onChoice(listener),
+  adopt: (prefs: ThemePrefs) => getStore().adopt(prefs),
   setTheme: (theme: ThemeState['theme']) => getStore().setTheme(theme),
   setAuto: (auto: boolean) => getStore().setAuto(auto),
   setTimes: (lightFrom: string, darkFrom: string) => getStore().setTimes(lightFrom, darkFrom),

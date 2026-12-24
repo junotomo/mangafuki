@@ -2,7 +2,7 @@
 
 import { Button } from 'mangafuki-ds';
 import { useTranslations } from 'next-intl';
-import { Link, usePathname, useRouter } from '@/i18n/routing';
+import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import header from '@/components/Header.module.css';
 import { authClient } from './client';
 

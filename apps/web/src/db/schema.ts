@@ -1,4 +1,6 @@
+import type { Locale } from 'next-intl';
 import { boolean, index, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import type { Theme } from '@/theme/theme';
 
 const id = () => uuid('id').primaryKey();
 const instant = (name: string) => timestamp(name, { withTimezone: true });
@@ -69,3 +71,18 @@ export const verifications = pgTable(
   },
   (table) => [index('verifications_identifier_idx').on(table.identifier)],
 );
+
+/** Escolhas de cada usuário. A linha nasce na primeira visita com a conta aberta. */
+export const preferences = pgTable('preferences', {
+  userId: userId().primaryKey(),
+  theme: text('theme').$type<Theme>().notNull().default('dark'),
+  themeAuto: boolean('theme_auto').notNull().default(false),
+  /** Horários locais, no formato `HH:mm`. */
+  lightFrom: text('light_from').notNull().default('07:00'),
+  darkFrom: text('dark_from').notNull().default('18:00'),
+  themeManualUntil: instant('theme_manual_until'),
+  locale: text('locale').$type<Locale>().notNull().default('pt-BR'),
+  /** Avisar quando sair capítulo novo dos favoritos. */
+  notify: boolean('notify').notNull().default(true),
+  updatedAt: updatedAt(),
+});

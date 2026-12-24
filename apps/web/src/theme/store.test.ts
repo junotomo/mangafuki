@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { createThemeStore, type ThemeStore } from './store';
+import { defaultPrefs } from './theme';
 
 const minutes = (n: number) => n * 60_000;
 let saved: Map<string, string>;
@@ -85,6 +86,26 @@ test('desligar o horário mantém o tema da tela', () => {
   expect(shown).toBe('light');
   store.setAuto(false);
   vi.advanceTimersByTime(minutes(12 * 60));
+  expect(shown).toBe('light');
+});
+
+test('usa as preferências da conta sem tratá-las como escolha nova', () => {
+  open('12:00');
+  const choices: string[] = [];
+  store.onChoice((prefs) => choices.push(prefs.theme));
+  store.adopt({ ...defaultPrefs, theme: 'light' });
+  expect(shown).toBe('light');
+  expect(choices).toEqual([]);
+  store.setTheme('dark');
+  expect(choices).toEqual(['dark']);
+});
+
+test('com um capítulo aberto, as preferências da conta esperam o leitor sair', () => {
+  open('12:00');
+  const release = store.hold();
+  store.adopt({ ...defaultPrefs, theme: 'light' });
+  expect(shown).toBe('dark');
+  release();
   expect(shown).toBe('light');
 });
 

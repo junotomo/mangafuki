@@ -29,7 +29,14 @@
     "manual": "The theme only changes when you switch it.",
     "scheduled": "The theme does not change in the middle of a chapter.",
     "until": "Your choice lasts until {time}. After that, the schedule applies again.",
-    "device": "These choices are saved in this browser."
+    "device": "These choices are saved in this browser.",
+    "everywhere": "These choices are saved to your account.",
+    "notSaved": "These choices could not be saved to your account. Change them again when you are back online.",
+    "notifications": "Notifications",
+    "notify": "Tell me when my favorites get a new chapter",
+    "profile": "Profile",
+    "saveName": "Save name",
+    "nameSaved": "Name saved."
   },
   "NotFound": {
     "title": "Page not found",

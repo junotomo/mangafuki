@@ -29,7 +29,14 @@
     "manual": "O tema só muda quando você trocar.",
     "scheduled": "O tema não muda no meio de um capítulo.",
     "until": "Sua escolha vale até {time}. Depois, o horário volta a valer.",
-    "device": "Estas escolhas ficam guardadas neste navegador."
+    "device": "Estas escolhas ficam guardadas neste navegador.",
+    "everywhere": "Estas escolhas ficam guardadas na sua conta.",
+    "notSaved": "Não deu para guardar na sua conta. Mude a escolha de novo quando a conexão voltar.",
+    "notifications": "Notificações",
+    "notify": "Avisar quando sair capítulo novo dos meus favoritos",
+    "profile": "Perfil",
+    "saveName": "Salvar nome",
+    "nameSaved": "Nome salvo."
   },
   "NotFound": {
     "title": "Página não encontrada",

@@ -3,7 +3,8 @@ import type { Locale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AccountDoor } from '@/auth/AccountActions';
 import { Appearance } from './Appearance';
-import styles from './Appearance.module.css';
+import { AccountSections } from './AccountSections';
+import styles from './conta.module.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Account');
@@ -21,6 +22,7 @@ export default async function AccountPage({ params }: PageProps<'/[locale]/conta
         <AccountDoor />
       </div>
       <Appearance />
+      <AccountSections />
     </>
   );
 }

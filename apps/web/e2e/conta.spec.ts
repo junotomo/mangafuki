@@ -170,6 +170,102 @@ test('um link de fora não muda o destino depois de entrar', async ({ page }) =>
   await expect(page).toHaveURL('/pt-BR');
 });
 
+test('as preferências acompanham a conta em outro navegador', async ({ page, browser }) => {
+  const email = newEmail();
+  // A escolha feita antes de existir conta passa para ela.
+  await page.goto('/pt-BR/criar-conta');
+  await page.getByRole('button', { name: 'Trocar tema claro ou escuro' }).click();
+  await signUp(page, email);
+  await page.goto('/pt-BR/conta');
+  await expect(page.getByText('Estas escolhas ficam guardadas na sua conta.')).toBeVisible();
+  await page.getByLabel('Avisar quando sair capítulo novo').uncheck();
+  await page.getByLabel('Idioma do site').selectOption('es');
+  await expect(page).toHaveURL('/es/conta');
+  await expect(page.getByLabel('Avisarme cuando salga')).not.toBeChecked();
+
+  const other = await browser.newPage({ extraHTTPHeaders: { 'x-forwarded-for': '10.6.6.6' } });
+  await other.goto('/pt-BR/entrar?voltar=/conta');
+  await expect(other.locator('html')).not.toHaveAttribute('data-theme', 'light');
+  await signIn(other, email, password);
+  await expect(other).toHaveURL('/es/conta');
+  await expect(other.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(other.getByLabel('Avisarme cuando salga')).not.toBeChecked();
+  await other.getByLabel('Cambiar de tema según la hora').check();
+  await other.getByLabel('Oscuro desde las').fill('19:30');
+  await expect
+    .poll(async () => (await (await other.request.get('/api/preferencias')).json()).theme)
+    .toMatchObject({ auto: true, darkFrom: '19:30' });
+  await other.close();
+
+  await page.reload();
+  await expect(page.getByLabel('Cambiar de tema según la hora')).toBeChecked();
+  await expect(page.getByLabel('Oscuro desde las')).toHaveValue('19:30');
+});
+
+test('trocar o idioma várias vezes fica no último escolhido', async ({ page }) => {
+  await signUp(page, newEmail());
+  await page.goto('/pt-BR/conta');
+  await page.getByLabel('Idioma do site').selectOption('en');
+  await expect(page).toHaveURL('/en/conta');
+  await page.getByLabel('Site language').selectOption('es');
+  await expect(page).toHaveURL('/es/conta');
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cuenta');
+  await expect(page).toHaveURL('/es/conta');
+});
+
+test('avisa quando as escolhas não foram guardadas na conta', async ({ page }) => {
+  await signUp(page, newEmail());
+  await page.goto('/pt-BR/conta');
+  await expect(page.getByText('Estas escolhas ficam guardadas na sua conta.')).toBeVisible();
+  await page.route('**/api/preferencias', (route) => route.abort());
+  await page.getByRole('radio', { name: 'Claro' }).check({ force: true });
+  await expect(page.getByText('Não deu para guardar na sua conta.')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
+test('muda o nome na tela Conta', async ({ page }) => {
+  await signUp(page, newEmail());
+  await page.goto('/pt-BR/conta');
+  const name = page.getByLabel('Nome');
+  await expect(name).toHaveValue('Bia');
+  await name.fill('');
+  await page.getByRole('button', { name: 'Salvar nome' }).click();
+  await expect(page.getByText('Preencha este campo.')).toBeVisible();
+  await name.fill('Teo');
+  await page.getByRole('button', { name: 'Salvar nome' }).click();
+  await expect(page.getByText('Nome salvo.')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sua conta, Teo' })).toBeVisible();
+});
+
+test('a API de preferências exige conta e recusa valores inválidos', async ({ page, playwright, baseURL }) => {
+  const visitor = await playwright.request.newContext({ baseURL });
+  expect((await visitor.get('/api/preferencias')).status()).toBe(401);
+  expect((await visitor.patch('/api/preferencias', { data: { notify: false } })).status()).toBe(401);
+  await visitor.dispose();
+  await signUp(page, newEmail());
+  for (const data of [{ locale: 'fr' }, { userId: 'x' }, 'texto']) {
+    expect((await page.request.patch('/api/preferencias', { data })).status()).toBe(400);
+  }
+});
+
+test('tela Conta de quem entrou sem falhas de acessibilidade', async ({ page }) => {
+  await signUp(page, newEmail());
+  await page.goto('/pt-BR/conta');
+  for (const theme of ['Claro', 'Escuro']) {
+    await page.getByRole('radio', { name: theme }).check({ force: true });
+    for (const width of [390, 1280]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect(page.getByLabel('Avisar quando sair capítulo novo')).toBeEnabled();
+      const { violations } = await new AxeBuilder({ page }).analyze();
+      expect(violations.map((v) => v.id)).toEqual([]);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+      ).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
 test('sem as credenciais do Google, o botão não aparece', async ({ page }) => {
   await page.goto('/pt-BR/entrar');
   await expect(page.getByRole('button', { name: 'Entrar' })).toBeVisible();

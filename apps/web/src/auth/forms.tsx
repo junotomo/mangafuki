@@ -4,7 +4,7 @@ import { Button } from 'mangafuki-ds';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { Link, useRouter } from '@/i18n/routing';
+import { Link, useRouter } from '@/i18n/navigation';
 import { AuthForm } from './AuthForm';
 import styles from './auth.module.css';
 import { authClient } from './client';

@@ -57,6 +57,20 @@ export function nextSwitch(prefs: ThemePrefs, now: Date): Date {
 export const isTime = (value: unknown): value is string =>
   typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 
+/** Confere preferências que vieram de fora. */
+export function isThemePrefs(value: unknown): value is ThemePrefs {
+  if (typeof value !== 'object' || value === null) return false;
+  const { theme, auto, lightFrom, darkFrom, manualUntil } = value as Record<keyof ThemePrefs, unknown>;
+  return (
+    (theme === 'dark' || theme === 'light') &&
+    typeof auto === 'boolean' &&
+    isTime(lightFrom) &&
+    isTime(darkFrom) &&
+    lightFrom !== darkFrom &&
+    (manualUntil === null || (Number.isInteger(manualUntil) && Math.abs(Number(manualUntil)) <= 8.64e15))
+  );
+}
+
 /** Lê o que foi guardado. Um valor inválido volta para o padrão. */
 export function parsePrefs(raw: string | null): ThemePrefs {
   let saved: Partial<Record<keyof ThemePrefs, unknown>> = {};

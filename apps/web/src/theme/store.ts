@@ -14,6 +14,7 @@ interface Options {
 /** Guarda as preferências de tema e troca o tema quando chega a hora. */
 export function createThemeStore({ storage, apply }: Options) {
   const listeners = new Set<() => void>();
+  const choiceListeners = new Set<(prefs: ThemePrefs) => void>();
   let holds = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let state = load();
@@ -46,13 +47,18 @@ export function createThemeStore({ storage, apply }: Options) {
     show(holds > 0 ? { ...next, theme: state.theme } : next);
   }
 
-  function save(prefs: ThemePrefs, theme = resolveTheme(prefs, new Date())) {
+  function save(prefs: ThemePrefs, theme: Theme) {
     try {
       storage.setItem(STORAGE_KEY, JSON.stringify(prefs));
     } catch {
       // A escolha vale até a página fechar.
     }
     show({ prefs, theme });
+  }
+
+  function choose(prefs: ThemePrefs, theme = resolveTheme(prefs, new Date())) {
+    save(prefs, theme);
+    for (const listener of choiceListeners) listener(prefs);
   }
 
   return {
@@ -62,18 +68,27 @@ export function createThemeStore({ storage, apply }: Options) {
       return () => void listeners.delete(listener);
     },
     refresh,
+    /** Avisa quando a pessoa muda uma preferência neste navegador. */
+    onChoice(listener: (prefs: ThemePrefs) => void) {
+      choiceListeners.add(listener);
+      return () => void choiceListeners.delete(listener);
+    },
+    /** Usa as preferências guardadas na conta. Durante a leitura, o tema fica como está. */
+    adopt(prefs: ThemePrefs) {
+      save(prefs, holds > 0 ? state.theme : resolveTheme(prefs, new Date()));
+    },
     /** Escolha feita à mão. Com o horário ligado, vale até a próxima troca. */
     setTheme(theme: Theme) {
       const { prefs } = state;
       const manualUntil = prefs.auto ? nextSwitch(prefs, new Date()).getTime() : null;
-      save({ ...prefs, theme, manualUntil }, theme);
+      choose({ ...prefs, theme, manualUntil }, theme);
     },
     /** Desligar o horário mantém o tema que está na tela. */
     setAuto(auto: boolean) {
-      save({ ...state.prefs, auto, theme: state.theme, manualUntil: null });
+      choose({ ...state.prefs, auto, theme: state.theme, manualUntil: null });
     },
     setTimes(lightFrom: string, darkFrom: string) {
-      save({ ...state.prefs, lightFrom, darkFrom, manualUntil: null });
+      choose({ ...state.prefs, lightFrom, darkFrom, manualUntil: null });
     },
     /** Segura o tema enquanto um capítulo está aberto. Devolve a função que solta. */
     hold() {

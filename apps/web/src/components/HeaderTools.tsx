@@ -3,7 +3,8 @@
 import { Button } from 'mangafuki-ds';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { usePathname, useRouter } from '@/i18n/routing';
+import { usePathname, useRouter } from '@/i18n/navigation';
+import { changePreferences } from '@/preferences/client';
 import { themeActions, useTheme } from '@/theme/ThemeProvider';
 import styles from './Header.module.css';
 import { Icon } from './Icon';
@@ -29,7 +30,9 @@ export function HeaderTools({ children }: { children?: ReactNode }) {
         value={locale}
         onChange={(event) => {
           const next = languages.find((item) => item.locale === event.target.value);
-          if (next) router.replace(pathname + window.location.search, { locale: next.locale });
+          if (!next) return;
+          changePreferences({ locale: next.locale });
+          router.replace(pathname + window.location.search, { locale: next.locale });
         }}
       >
         {languages.map((item) => (
