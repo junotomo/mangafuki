@@ -5,7 +5,7 @@ import { getDb } from '@/db';
 import { chapters, editions, favorites, pages, readings, series } from '@/db/schema';
 import { canRead, type Viewer } from './access';
 import type { CatalogItem } from './library';
-import type { PageLanguage } from './rules';
+import type { Genre, PageLanguage } from './rules';
 
 export interface SeriesOption {
   id: string;
@@ -69,6 +69,8 @@ export interface SeriesSummary {
   title: string;
   originalTitle: string | null;
   description: string | null;
+  authors: string | null;
+  genres: Genre[];
   /** Do mais novo para o mais antigo. */
   chapters: ChapterSummary[];
 }
@@ -78,6 +80,8 @@ const summary = {
   title: series.title,
   originalTitle: series.originalTitle,
   description: series.description,
+  authors: series.authors,
+  genres: series.genres,
 };
 
 async function withChapters(found: Omit<SeriesSummary, 'chapters'>[]): Promise<SeriesSummary[]> {

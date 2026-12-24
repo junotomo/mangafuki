@@ -134,7 +134,17 @@
       "exists": "This chapter already exists.",
       "failed": "The upload failed. Try again.",
       "forbidden": "Your session ended. Sign in again as the administrator in another tab, then try again."
-    }
+    },
+    "search": "Look up manga details (optional)",
+    "searchHint": "Details come from MyAnimeList, through Jikan. Check them before adding.",
+    "searchButton": "Search",
+    "searching": "Searching…",
+    "found": "{count, plural, =0 {No manga with that name.} one {# manga found. Choose it to fill in the form.} other {# manga found. Choose one to fill in the form.}}",
+    "filled": "Details for {title} filled in. The cover is still missing.",
+    "unavailable": "The search did not respond. Fill in the details below or try again in a minute.",
+    "synopsis": "Read the synopsis on MyAnimeList (opens in a new tab)",
+    "authors": "Authors (optional)",
+    "genres": "Genres (optional)"
   },
   "Series": {
     "chapterCount": "{count, plural, =0 {No chapters yet} one {# chapter, read right to left} other {# chapters, read right to left}}",
@@ -150,7 +160,9 @@
     "shortWithTitle": "Ch. {number, number, ::group-off}: {title}",
     "pages": "{count, plural, one {# page} other {# pages}}, {when}",
     "none": "No chapters match this filter.",
-    "resume": "Continue: ch. {number, number, ::group-off}"
+    "resume": "Continue: ch. {number, number, ::group-off}",
+    "authors": "Authors",
+    "genres": "Genres"
   },
   "Reader": {
     "back": "Back to the manga",
@@ -288,5 +300,29 @@
     "removeExplanation": "The comment will be deleted for everyone. This can’t be undone.",
     "more": "Review these to see the next ones.",
     "forbidden": "Only the administrator can review reports. Sign in again."
+  },
+  "Genres": {
+    "action": "Action",
+    "adventure": "Adventure",
+    "avant-garde": "Avant-garde",
+    "boys-love": "Boys Love",
+    "comedy": "Comedy",
+    "drama": "Drama",
+    "fantasy": "Fantasy",
+    "girls-love": "Girls Love",
+    "gourmet": "Gourmet",
+    "horror": "Horror",
+    "mystery": "Mystery",
+    "romance": "Romance",
+    "sci-fi": "Sci-fi",
+    "slice-of-life": "Slice of life",
+    "sports": "Sports",
+    "supernatural": "Supernatural",
+    "suspense": "Suspense",
+    "kids": "Kids",
+    "shounen": "Shounen",
+    "shoujo": "Shoujo",
+    "seinen": "Seinen",
+    "josei": "Josei"
   }
 }

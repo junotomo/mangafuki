@@ -8,6 +8,34 @@ export const isPageLanguage = (value: unknown): value is PageLanguage =>
 export const chapterState = (languages: readonly PageLanguage[]) =>
   languages.includes('en') ? 'translated' : 'raw';
 
+/** Gêneros de um mangá, com os nomes do MyAnimeList. Os cinco últimos dizem o público. */
+export const genres = [
+  'action',
+  'adventure',
+  'avant-garde',
+  'boys-love',
+  'comedy',
+  'drama',
+  'fantasy',
+  'girls-love',
+  'gourmet',
+  'horror',
+  'mystery',
+  'romance',
+  'sci-fi',
+  'slice-of-life',
+  'sports',
+  'supernatural',
+  'suspense',
+  'kids',
+  'shounen',
+  'shoujo',
+  'seinen',
+  'josei',
+] as const;
+export type Genre = (typeof genres)[number];
+export const isGenre = (value: unknown): value is Genre => genres.some((genre) => genre === value);
+
 export const TITLE_MAX = 200;
 export const DESCRIPTION_MAX = 2000;
 export const ARCHIVE_MAX_BYTES = 200 * 1024 * 1024;

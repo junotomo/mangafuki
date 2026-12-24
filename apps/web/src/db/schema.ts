@@ -13,7 +13,7 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
-import type { PageLanguage } from '@/catalog/rules';
+import type { Genre, PageLanguage } from '@/catalog/rules';
 import type { Theme } from '@/theme/theme';
 
 const id = () => uuid('id').primaryKey();
@@ -119,6 +119,8 @@ export const series = pgTable('series', {
   title: text('title').notNull(),
   originalTitle: text('original_title'),
   description: text('description'),
+  authors: text('authors'),
+  genres: text('genres').array().$type<Genre[]>().notNull().default([]),
   coverKey: text('cover_key').notNull(),
   coverType: text('cover_type').notNull(),
   createdAt: createdAt(),

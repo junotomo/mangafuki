@@ -13,7 +13,7 @@ import { chapters, editions, pages, series } from '@/db/schema';
 import { announceChapter } from '@/notices/server';
 import { openUpload, putFile, readFile, removeFiles } from '@/storage';
 import { checkImage, readPages, UploadError } from './archive';
-import { ARCHIVE_MAX_BYTES, chapterState, numberFromFileName, type PageLanguage } from './rules';
+import { ARCHIVE_MAX_BYTES, chapterState, type Genre, numberFromFileName, type PageLanguage } from './rules';
 
 /** Pasta com as páginas de um capítulo em um idioma. */
 export const editionFolder = (id: string) => `editions/${id}`;
@@ -22,6 +22,8 @@ export interface NewSeries {
   title: string;
   originalTitle: string | null;
   description: string | null;
+  authors: string | null;
+  genres: Genre[];
   cover: Buffer;
 }
 

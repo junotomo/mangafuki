@@ -34,6 +34,7 @@ export default async function SeriesPage({ params }: PageProps<'/[locale]/manga/
   setRequestLocale(locale as Locale);
   const { series, viewer } = await load(id);
   const t = await getTranslations('Series');
+  const genreName = await getTranslations('Genres');
   const nav = await getTranslations('Nav');
   const format = await getFormatter();
   const now = new Date();
@@ -53,6 +54,22 @@ export default async function SeriesPage({ params }: PageProps<'/[locale]/manga/
             )}
           </div>
           {series.description && <p className={styles.description}>{series.description}</p>}
+          {(series.authors || series.genres.length > 0) && (
+            <dl className={styles.facts}>
+              {series.authors && (
+                <div>
+                  <dt>{t('authors')}</dt>
+                  <dd>{series.authors}</dd>
+                </div>
+              )}
+              {series.genres.length > 0 && (
+                <div>
+                  <dt>{t('genres')}</dt>
+                  <dd>{series.genres.map((genre) => genreName(genre)).join(', ')}</dd>
+                </div>
+              )}
+            </dl>
+          )}
           <Languages languages={allLanguages(series.chapters)} />
           <p className={styles.muted}>{t('chapterCount', { count: series.chapters.length })}</p>
           <div className={styles.actions}>

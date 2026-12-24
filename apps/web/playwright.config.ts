@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 const port = 3100;
+const jikanPort = 3101;
 export const databaseUrl =
   process.env.TEST_DATABASE_URL ?? 'postgres://mangafuki:mangafuki@localhost:5432/mangafuki_test';
 export const outbox = `${import.meta.dirname}/test-results/emails.jsonl`;
@@ -21,16 +22,24 @@ export default defineConfig({
     // Zera as leituras de todo o site, então roda sozinho e no fim.
     { name: 'populares', testMatch: 'populares.spec.ts', dependencies: ['geral'] },
   ],
-  webServer: {
-    command: `npm run db:migrate && npm run start -- --port ${port}`,
-    env: {
-      DATABASE_URL: databaseUrl,
-      BETTER_AUTH_URL: `http://localhost:${port}`,
-      BETTER_AUTH_SECRET: 'segredo-so-para-os-testes-0000000',
-      MAIL_OUTBOX: outbox,
-      STORAGE_DIR: `${import.meta.dirname}/test-results/storage`,
+  webServer: [
+    {
+      command: `node e2e/jikan.ts ${jikanPort}`,
+      port: jikanPort,
+      reuseExistingServer: !process.env.CI,
     },
-    url: `http://localhost:${port}/pt-BR`,
-    reuseExistingServer: !process.env.CI,
-  },
+    {
+      command: `npm run db:migrate && npm run start -- --port ${port}`,
+      env: {
+        DATABASE_URL: databaseUrl,
+        BETTER_AUTH_URL: `http://localhost:${port}`,
+        BETTER_AUTH_SECRET: 'segredo-so-para-os-testes-0000000',
+        MAIL_OUTBOX: outbox,
+        STORAGE_DIR: `${import.meta.dirname}/test-results/storage`,
+        JIKAN_URL: `http://localhost:${jikanPort}`,
+      },
+      url: `http://localhost:${port}/pt-BR`,
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
 });

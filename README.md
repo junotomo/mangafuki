@@ -31,7 +31,7 @@ npm run db:migrate
 npm run dev
 ```
 
-Abra http://localhost:3000. Em desenvolvimento, o e-mail de recuperar a senha aparece no terminal. Para adicionar capítulos, crie uma conta no site e rode `npm run admin -- seu@email.com`. As imagens enviadas ficam na pasta `storage`. Antes de enviar uma mudança, rode `npm run check`, que confere os tipos, roda os testes, gera o site e testa as telas no navegador. Na primeira vez, instale o navegador dos testes com `npx playwright install chromium`.
+Abra http://localhost:3000. Em desenvolvimento, o e-mail de recuperar a senha aparece no terminal. Para adicionar capítulos, crie uma conta no site e rode `npm run admin -- seu@email.com`. As imagens enviadas ficam na pasta `storage`. A tela de adicionar pode buscar título, autores e gêneros na [Jikan](https://jikan.moe), uma API não oficial do MyAnimeList. A sinopse e a capa não são copiadas, porque pertencem a outras pessoas. Antes de enviar uma mudança, rode `npm run check`, que confere os tipos, roda os testes, gera o site e testa as telas no navegador. Na primeira vez, instale o navegador dos testes com `npx playwright install chromium`.
 
 Os textos das telas ficam em `apps/web/messages`, um arquivo por idioma. Um teste falha se faltar uma chave. O `mangafuki-ds` ainda não está no npm, por isso o pacote fica em `apps/web/vendor`.
 

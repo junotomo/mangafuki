@@ -1,18 +1,17 @@
 'use client';
 
-import { Button, FileUpload, SegmentedControl, TextArea, TextField } from 'mangafuki-ds';
+import { Button, FileUpload, SegmentedControl } from 'mangafuki-ds';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useId, useRef, useState } from 'react';
 import type { SeriesOption } from '@/catalog/queries';
 import {
   ARCHIVE_MAX_BYTES,
-  DESCRIPTION_MAX,
   numberFromFileName,
   type PageLanguage,
   readChapterNumber,
-  TITLE_MAX,
 } from '@/catalog/rules';
 import { FileRow, type Row } from './FileRow';
+import { SeriesFields } from './SeriesFields';
 import { type Problem, SendError, sendChapter, sendSeries } from './send';
 import styles from './upload.module.css';
 
@@ -41,7 +40,6 @@ function toRow(file: File): Row {
 export function UploadForm({ series, initial }: { series: SeriesOption[]; initial?: string | string[] }) {
   const t = useTranslations('Upload');
   const selectId = useId();
-  const coverId = useId();
   const [options, setOptions] = useState(series);
   const [target, setTarget] = useState(
     () => (series.find(({ id }) => id === initial) ?? series[0])?.id ?? NEW,
@@ -191,26 +189,7 @@ export function UploadForm({ series, initial }: { series: SeriesOption[]; initia
             <option value={NEW}>{t('newSeries')}</option>
           </select>
         </div>
-        {target === NEW && (
-          <>
-            <TextField label={t('seriesTitle')} name="title" required maxLength={TITLE_MAX} />
-            <TextField label={t('originalTitle')} name="originalTitle" maxLength={TITLE_MAX} />
-            <TextArea label={t('description')} name="description" rows={4} maxLength={DESCRIPTION_MAX} />
-            <div className="mf-Field-field">
-              <label className="mf-Field-label" htmlFor={coverId}>
-                {t('cover')}
-              </label>
-              <input
-                className={styles.cover}
-                id={coverId}
-                type="file"
-                name="cover"
-                accept=".jpg,.jpeg,.png,.webp"
-                required
-              />
-            </div>
-          </>
-        )}
+        {target === NEW && <SeriesFields />}
         <div className={styles.language}>
           <span className="mf-Field-label" aria-hidden="true">
             {t('language')}

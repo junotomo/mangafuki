@@ -146,6 +146,28 @@
   overflow-wrap: anywhere;
 }
 
+.facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mf-space-1);
+  margin: 0;
+  font: var(--mf-text-small);
+}
+
+.facts dt {
+  display: inline;
+  color: var(--mf-text-muted);
+}
+
+.facts dt::after {
+  content: ': ';
+}
+
+.facts dd {
+  display: inline;
+  margin: 0;
+}
+
 .description {
   max-width: 38rem;
   white-space: pre-line;

@@ -227,6 +227,7 @@ test('só o administrador adiciona', async ({ page, playwright, baseURL }) => {
   expect((await createSeries(page.request, 'Leitora')).status()).toBe(403);
   const chapter = await sendChapter(page.request, { series: 'x' }, await chapterFile());
   expect(chapter.status()).toBe(403);
+  expect((await page.request.get('/api/referencias?q=rain')).status()).toBe(403);
 });
 
 test('uma capa grande demais é recusada antes do envio', async ({ page }) => {
@@ -245,6 +246,50 @@ test('uma capa grande demais é recusada antes do envio', async ({ page }) => {
   await expect(page.getByText('O arquivo é grande demais.')).toBeVisible();
 });
 
+test('a busca preenche o mangá, e os dados aparecem para os leitores', async ({ page }) => {
+  await signUpAdmin(page);
+  await page.goto('/pt-BR/adicionar');
+  await page.getByLabel('Mangá', { exact: true }).selectOption('Novo mangá');
+  await page.getByLabel('Arquivos dos capítulos').setInputFiles(upload('cap 1.cbz', await chapterFile()));
+  const search = page.getByLabel('Buscar dados do mangá');
+  await search.fill('nada');
+  await search.press('Enter');
+  await expect(page.getByText('Nenhum mangá com esse nome.')).toBeVisible();
+  await search.fill('rain');
+  await page.getByRole('button', { name: 'Buscar', exact: true }).last().click();
+  await page.getByRole('button', { name: /The Rain Courier.*Mika Sato, 2009/ }).click();
+  await expect(page.getByText('Dados de The Rain Courier preenchidos.')).toBeFocused();
+  await expect(page.getByLabel('Título original')).toHaveValue('雨の配達人');
+  await expect(page.getByRole('link', { name: 'Ver a sinopse' })).toHaveAttribute('href', /^https:\/\/myanimelist/);
+  // O que veio da busca continua editável.
+  const title = `Chuva ${newEmail()}`;
+  await page.getByLabel('Título', { exact: true }).last().fill(title);
+  await page.getByLabel('Drama').uncheck();
+  await page.getByLabel('Capa').setInputFiles(upload('capa.png', await image(20)));
+  await page.getByLabel('A obra é autorizada').check();
+  await page.getByRole('button', { name: 'Adicionar 1 capítulo' }).click();
+  await expect(row(page, 'cap 1.cbz').getByText('Adicionado')).toBeVisible();
+
+  const id = await page.getByLabel('Mangá', { exact: true }).inputValue();
+  await page.goto(`/en/manga/${id}`);
+  await expect(page.getByRole('definition')).toHaveText(['Mika Sato', 'Slice of life, Seinen']);
+});
+
+test('sem a Jikan, o mangá entra à mão', async ({ page }) => {
+  await signUpAdmin(page);
+  await page.goto('/pt-BR/adicionar');
+  await page.getByLabel('Mangá', { exact: true }).selectOption('Novo mangá');
+  await page.getByLabel('Buscar dados do mangá').fill('fora do ar');
+  await page.getByLabel('Buscar dados do mangá').press('Enter');
+  await expect(page.getByText('A busca não respondeu.')).toBeVisible();
+  await page.getByLabel('Arquivos dos capítulos').setInputFiles(upload('cap 1.cbz', await chapterFile()));
+  await page.getByLabel('Título', { exact: true }).last().fill(`À mão ${newEmail()}`);
+  await page.getByLabel('Capa').setInputFiles(upload('capa.png', await image(20)));
+  await page.getByLabel('A obra é autorizada').check();
+  await page.getByRole('button', { name: 'Adicionar 1 capítulo' }).click();
+  await expect(row(page, 'cap 1.cbz').getByText('Adicionado')).toBeVisible();
+});
+
 test('tela de adicionar sem falhas de acessibilidade', async ({ page }) => {
   await signUpAdmin(page);
   await page.goto('/pt-BR/adicionar');
@@ -253,6 +298,9 @@ test('tela de adicionar sem falhas de acessibilidade', async ({ page }) => {
     upload('cap 1.cbz', await chapterFile()),
     upload('fotos.rar', Buffer.from('x')),
   ]);
+  await page.getByLabel('Buscar dados do mangá').fill('rain');
+  await page.getByLabel('Buscar dados do mangá').press('Enter');
+  await expect(page.getByRole('button', { name: /The Rain Courier/ })).toBeVisible();
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     const { violations } = await new AxeBuilder({ page }).analyze();

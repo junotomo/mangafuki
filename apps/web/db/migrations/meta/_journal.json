@@ -71,6 +71,13 @@
       "when": 1798135087690,
       "tag": "0009_limite_de_tentativas",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798136426292,
+      "tag": "0010_autores_e_generos",
+      "breakpoints": true
     }
   ]
 }
