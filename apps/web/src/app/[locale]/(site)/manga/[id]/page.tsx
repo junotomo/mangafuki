@@ -11,6 +11,7 @@ import { allLanguages, Languages } from '@/catalog/Languages';
 import { findSeries } from '@/catalog/queries';
 import { Link } from '@/i18n/navigation';
 import { ChapterLink } from '@/reading/ChapterLink';
+import { lastRead } from '@/reading/server';
 import { ChapterList } from './ChapterList';
 
 const load = cache(async (id: string) => {
@@ -32,7 +33,8 @@ export default async function SeriesPage({ params }: PageProps<'/[locale]/manga/
   const nav = await getTranslations('Nav');
   const format = await getFormatter();
   const now = new Date();
-  const first = series.chapters.at(-1);
+  const last = await lastRead(viewer, id);
+  const start = last ?? series.chapters.at(-1)?.number;
   return (
     <>
       <section className={styles.work}>
@@ -49,10 +51,10 @@ export default async function SeriesPage({ params }: PageProps<'/[locale]/manga/
           {series.description && <p className={styles.description}>{series.description}</p>}
           <Languages languages={allLanguages(series.chapters)} />
           <p className={styles.muted}>{t('chapterCount', { count: series.chapters.length })}</p>
-          {first && (
+          {start !== undefined && (
             <Button asChild variant="primary">
-              <ChapterLink series={id} number={first.number}>
-                {t('read', { number: first.number })}
+              <ChapterLink series={id} number={start}>
+                {t(last === null ? 'read' : 'resume', { number: start })}
               </ChapterLink>
             </Button>
           )}

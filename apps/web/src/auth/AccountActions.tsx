@@ -58,7 +58,10 @@ export function AccountDoor() {
     <Button
       onClick={async () => {
         const { error } = await authClient.signOut();
-        if (!error) router.push('/entrar');
+        if (error) return;
+        router.push('/entrar');
+        // O botão de voltar não pode mostrar as páginas de quem saiu.
+        router.refresh();
       }}
     >
       {t('signOut')}

@@ -59,6 +59,24 @@ export function Reader({ series, chapters, index, pages, preferred, initialMode 
   }, [saved, pages]);
   useEffect(() => setMode(rememberedMode()), []);
 
+  const number = chapters[index]?.number;
+  useEffect(() => {
+    // Guardar aqui, e não ao montar a página no servidor, evita contar um link só carregado antes da hora.
+    fetch('/api/leituras', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ series: series.id, number }),
+      keepalive: true,
+    })
+      .then(({ status }) => {
+        // O botão de voltar mostraria o Início e o mangá como estavam antes desta leitura.
+        if (status === 201) router.refresh();
+      })
+      .catch(() => {
+        // Sem rede, a leitura continua e só o histórico deixa de mudar.
+      });
+  }, [series.id, number, router]);
+
   useEffect(() => {
     // Só a área das páginas rola, então as teclas de rolagem precisam do foco nela.
     if (mode === 'scroll' && document.activeElement === document.body) {

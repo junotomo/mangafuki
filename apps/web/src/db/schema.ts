@@ -5,6 +5,7 @@ import {
   integer,
   numeric,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -162,4 +163,25 @@ export const pages = pgTable(
     height: integer('height').notNull(),
   },
   (table) => [uniqueIndex('pages_edition_id_position_idx').on(table.editionId, table.position)],
+);
+
+/** Último capítulo que cada pessoa abriu em cada mangá. */
+export const readings = pgTable(
+  'readings',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    seriesId: uuid('series_id')
+      .notNull()
+      .references(() => series.id, { onDelete: 'cascade' }),
+    chapterId: uuid('chapter_id')
+      .notNull()
+      .references(() => chapters.id, { onDelete: 'cascade' }),
+    readAt: instant('read_at').notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.seriesId] }),
+    index('readings_user_id_read_at_idx').on(table.userId, table.readAt),
+  ],
 );

@@ -1,3 +1,4 @@
+import { Button } from 'mangafuki-ds';
 import type { Locale } from 'next-intl';
 import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server';
 import { headers } from 'next/headers';
@@ -7,6 +8,7 @@ import { allLanguages, Languages } from '@/catalog/Languages';
 import { listLatest } from '@/catalog/queries';
 import { Link } from '@/i18n/navigation';
 import { ChapterLink } from '@/reading/ChapterLink';
+import { listVisited } from '@/reading/server';
 
 export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const { locale } = await params;
@@ -14,11 +16,35 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const t = await getTranslations('Home');
   const series = await getTranslations('Series');
   const format = await getFormatter();
-  const latest = await listLatest(await getViewer(await headers()), 12);
+  const viewer = await getViewer(await headers());
+  const [latest, visited] = await Promise.all([listLatest(viewer, 12), listVisited(viewer, 4)]);
   const now = new Date();
   return (
     <>
       <h1>{t('title')}</h1>
+      {visited.length > 0 && (
+        <>
+          <h2>{t('visited')}</h2>
+          <ul className={styles.visited}>
+            {visited.map(({ id, title, number, readAt }) => (
+              <li key={id}>
+                <img className={styles.cover} src={`/api/capas/${id}`} alt="" />
+                <div>
+                  <h3>
+                    <Link href={`/manga/${id}`}>{title}</Link>
+                  </h3>
+                  <span className={styles.muted}>{format.relativeTime(readAt, now)}</span>
+                  <Button asChild size="sm">
+                    <ChapterLink series={id} number={number} aria-label={t('resume', { title, number })}>
+                      {series('short', { number })}
+                    </ChapterLink>
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {latest.length === 0 ? (
         <p>{t('empty')}</p>
       ) : (

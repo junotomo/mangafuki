@@ -16,7 +16,9 @@
   "Home": {
     "title": "Inicio",
     "empty": "Todavía no hay mangas aquí.",
-    "latest": "Últimas actualizaciones"
+    "latest": "Últimas actualizaciones",
+    "visited": "Últimos visitados",
+    "resume": "Leer {title}, Cap. {number, number, ::group-off}"
   },
   "Account": {
     "title": "Cuenta",
@@ -146,7 +148,8 @@
     "short": "Cap. {number, number, ::group-off}",
     "shortWithTitle": "Cap. {number, number, ::group-off}: {title}",
     "pages": "{count, plural, one {# página} other {# páginas}}, {when}",
-    "none": "Ningún capítulo con este filtro."
+    "none": "Ningún capítulo con este filtro.",
+    "resume": "Continuar: cap. {number, number, ::group-off}"
   },
   "Reader": {
     "back": "Volver al manga",

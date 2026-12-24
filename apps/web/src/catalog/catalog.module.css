@@ -59,17 +59,53 @@
   gap: var(--mf-space-1);
 }
 
-.update h3 {
+.update h3,
+.visited h3 {
   font: var(--mf-text-label);
 }
 
-.update a {
+.update a,
+.visited h3 a {
   color: var(--mf-text);
   text-decoration: none;
 }
 
-.update a:hover {
+.update a:hover,
+.visited h3 a:hover {
   text-decoration: underline;
+}
+
+.visited {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--mf-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.visited li {
+  display: flex;
+  gap: var(--mf-space-3);
+}
+
+.visited .cover {
+  flex: none;
+  width: 5rem;
+}
+
+.visited li > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--mf-space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Os botões ficam alinhados, mesmo com títulos de tamanhos diferentes. */
+.visited li > div > :last-child {
+  margin-block-start: auto;
 }
 
 .recent {
@@ -172,7 +208,8 @@
 }
 
 @media (max-width: 1000px) {
-  .updates {
+  .updates,
+  .visited {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

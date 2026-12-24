@@ -16,7 +16,9 @@
   "Home": {
     "title": "Home",
     "empty": "There is no manga here yet.",
-    "latest": "Latest updates"
+    "latest": "Latest updates",
+    "visited": "Recently visited",
+    "resume": "Read {title}, Ch. {number, number, ::group-off}"
   },
   "Account": {
     "title": "Account",
@@ -146,7 +148,8 @@
     "short": "Ch. {number, number, ::group-off}",
     "shortWithTitle": "Ch. {number, number, ::group-off}: {title}",
     "pages": "{count, plural, one {# page} other {# pages}}, {when}",
-    "none": "No chapters match this filter."
+    "none": "No chapters match this filter.",
+    "resume": "Continue: ch. {number, number, ::group-off}"
   },
   "Reader": {
     "back": "Back to the manga",

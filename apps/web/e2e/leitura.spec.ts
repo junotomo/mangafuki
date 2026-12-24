@@ -88,7 +88,8 @@ test('lê do capítulo 1 ao 2 só com o teclado e troca para Japanese na página
   await page.keyboard.press('ArrowLeft');
 
   await page.getByRole('radio', { name: 'English' }).focus();
-  await page.keyboard.press('ArrowLeft');
+  // O grupo só escolhe com a tecla ainda apertada, como em um toque de verdade.
+  await page.keyboard.press('ArrowLeft', { delay: 50 });
   await expect(page.getByRole('radio', { name: 'Japanese' })).toBeChecked();
   await expectPage(page, 202);
 
@@ -267,6 +268,58 @@ test('o tema não troca com o capítulo aberto', async ({ page }) => {
   await expect(html).toHaveAttribute('data-theme', 'light');
   await page.getByRole('link', { name: 'Voltar para o mangá' }).click();
   await expect(html).toHaveAttribute('data-theme', 'dark');
+});
+
+test('o Início retoma o último capítulo com um clique', async ({ page }) => {
+  await page.goto('/pt-BR');
+  await expect(page.getByRole('heading', { name: 'Últimos visitados' })).toHaveCount(0);
+  await signUp(page, newEmail());
+  await expect(page.getByRole('heading', { name: 'Últimos visitados' })).toHaveCount(0);
+  for (const chapter of ['1', '4']) {
+    const saved = page.waitForResponse('**/api/leituras');
+    await open(page, chapter);
+    expect((await saved).status()).toBe(201);
+  }
+  await page.getByRole('link', { name: 'Voltar para o mangá' }).click();
+  await expect(page.getByRole('link', { name: 'Continuar: cap. 4' })).toBeVisible();
+  await page.getByRole('link', { name: 'Início', exact: true }).first().click();
+  await expect(page.getByRole('heading', { name: 'Últimos visitados' })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
+  await page.getByRole('link', { name: 'Ler Depois do último trem, Cap. 4' }).click();
+  await expect(page).toHaveURL(`/pt-BR/manga/${series}/4`);
+  await expectPage(page, 201);
+
+  const refuse = async (data: object) => (await page.request.post('/api/leituras', { data })).status();
+  expect(await refuse({ series, number: 99 })).toBe(404);
+  expect(await refuse({ series: 'x', number: 1 })).toBe(404);
+  expect(await refuse({ series })).toBe(400);
+});
+
+test('voltar no navegador mostra a leitura nova, e sair esconde o histórico', async ({ page }) => {
+  await signUp(page, newEmail());
+  await page.goto('/pt-BR');
+  await page.locator(`h3 a[href="/pt-BR/manga/${series}"]`).click();
+  const refreshed = page.waitForResponse((response) => response.url().includes('/3?_rsc') && response.ok());
+  const saved = page.waitForResponse('**/api/leituras');
+  await page.getByRole('link', { name: /^Capítulo 3/ }).click();
+  await saved;
+  await refreshed;
+  await expectPage(page, 201);
+  await page.goBack();
+  await expect(page.getByRole('link', { name: 'Continuar: cap. 3' })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('link', { name: 'Ler Depois do último trem, Cap. 3' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Sua conta, Bia' }).click();
+  await page.getByRole('button', { name: 'Sair' }).click();
+  await expect(page).toHaveURL(/entrar/);
+  await page.goBack();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Últimas atualizações' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Últimos visitados' })).toHaveCount(0);
 });
 
 test('leitor e página do mangá sem falhas de acessibilidade', async ({ page }) => {
