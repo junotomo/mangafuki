@@ -2,7 +2,7 @@
 
 import { Button, FileUpload, SegmentedControl, TextArea, TextField } from 'mangafuki-ds';
 import { useTranslations } from 'next-intl';
-import { type FormEvent, useId, useState } from 'react';
+import { type FormEvent, useId, useRef, useState } from 'react';
 import type { SeriesOption } from '@/catalog/queries';
 import {
   ARCHIVE_MAX_BYTES,
@@ -49,6 +49,7 @@ export function UploadForm({ series, initial }: { series: SeriesOption[]; initia
   const [language, setLanguage] = useState<PageLanguage>('ja');
   const [rows, setRows] = useState<Row[]>([]);
   const [rights, setRights] = useState(false);
+  const batch = useRef('');
   const [busy, setBusy] = useState(false);
   const [seriesProblem, setSeriesProblem] = useState<Problem>();
 
@@ -103,7 +104,7 @@ export function UploadForm({ series, initial }: { series: SeriesOption[]; initia
       );
     try {
       const { file, title, replace } = row;
-      await sendChapter({ file, series: seriesId, number, title, language, replace }, (percent) =>
+      await sendChapter({ file, series: seriesId, number, title, language, replace, batch: batch.current }, (percent) =>
         change(row.key, { percent }),
       );
       remember();
@@ -121,6 +122,8 @@ export function UploadForm({ series, initial }: { series: SeriesOption[]; initia
     event.preventDefault();
     if (!ready || !rights || busy) return;
     setBusy(true);
+    // Tentar de novo o que falhou continua o mesmo envio.
+    if (!batch.current || !open.some(({ status }) => status === 'failed')) batch.current = crypto.randomUUID();
     setSeriesProblem(undefined);
     try {
       const seriesId = await chooseSeries(event.currentTarget);

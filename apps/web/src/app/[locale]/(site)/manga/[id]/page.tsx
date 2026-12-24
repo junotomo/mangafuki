@@ -10,6 +10,8 @@ import styles from '@/catalog/catalog.module.css';
 import { allLanguages, Languages } from '@/catalog/Languages';
 import { findSeries } from '@/catalog/queries';
 import { SeriesComments } from '@/comments/SeriesComments';
+import { FavoriteButton } from '@/favorites/FavoriteButton';
+import { isFavorite } from '@/favorites/server';
 import { Link } from '@/i18n/navigation';
 import { ChapterLink } from '@/reading/ChapterLink';
 import { lastRead } from '@/reading/server';
@@ -34,7 +36,7 @@ export default async function SeriesPage({ params }: PageProps<'/[locale]/manga/
   const nav = await getTranslations('Nav');
   const format = await getFormatter();
   const now = new Date();
-  const last = await lastRead(viewer, id);
+  const [last, favorite] = await Promise.all([lastRead(viewer, id), isFavorite(viewer, id)]);
   const start = last ?? series.chapters.at(-1)?.number;
   return (
     <>
@@ -52,13 +54,16 @@ export default async function SeriesPage({ params }: PageProps<'/[locale]/manga/
           {series.description && <p className={styles.description}>{series.description}</p>}
           <Languages languages={allLanguages(series.chapters)} />
           <p className={styles.muted}>{t('chapterCount', { count: series.chapters.length })}</p>
-          {start !== undefined && (
-            <Button asChild variant="primary">
-              <ChapterLink series={id} number={start}>
-                {t(last === null ? 'read' : 'resume', { number: start })}
-              </ChapterLink>
-            </Button>
-          )}
+          <div className={styles.actions}>
+            {start !== undefined && (
+              <Button asChild variant="primary">
+                <ChapterLink series={id} number={start}>
+                  {t(last === null ? 'read' : 'resume', { number: start })}
+                </ChapterLink>
+              </Button>
+            )}
+            <FavoriteButton series={id} favorite={favorite} signedIn={viewer !== null} />
+          </div>
         </div>
       </section>
       <div className={styles.columns}>

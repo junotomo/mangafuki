@@ -8,7 +8,7 @@ import { useRouter } from '@/i18n/navigation';
 import styles from './library.module.css';
 
 /** Os filtros ficam no endereço, então voltam junto com o botão de voltar do navegador. */
-export function Filters({ filter, hasHistory }: { filter: LibraryFilter; hasHistory: boolean }) {
+export function Filters({ filter, signedIn }: { filter: LibraryFilter; signedIn: boolean }) {
   const t = useTranslations('Library');
   const router = useRouter();
   const [, startTransition] = useTransition();
@@ -23,13 +23,14 @@ export function Filters({ filter, hasHistory }: { filter: LibraryFilter; hasHist
 
   return (
     <div className={styles.filters}>
-      {hasHistory && (
+      {signedIn && (
         <SegmentedControl
           label={t('show')}
           value={shown.show}
           onValueChange={(show) => change({ show })}
           options={[
             { value: 'all', label: t('all') },
+            { value: 'favorites', label: t('favorites') },
             { value: 'recent', label: t('recent') },
           ]}
         />

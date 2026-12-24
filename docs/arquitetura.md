@@ -203,6 +203,7 @@ erDiagram
 - **Antes de publicar:** testes do site e do worker, mais o teste de qualidade quando mudar modelo ou prompt.
 - **Leitura:** o navegador mede quanto a primeira página demorou e envia só o tempo para `/api/medidas`. O site escreve um registro em JSON, sem a obra nem a pessoa.
 - **Popularidade:** a tabela `visits` guarda quem abriu cada mangá em cada dia, no horário de São Paulo. O Top 10 conta pessoas diferentes na semana, no mês ou no ano atual. Um visitante sem conta vale pelo número aleatório do cookie `mf-visitante`, que dura um ano.
+- **Avisos:** um capítulo novo cria um aviso para cada pessoa que favoritou o mangá, na mesma transação do envio. Os capítulos enviados juntos ficam em um aviso só. A coluna `notices.opened_at` guarda a primeira vez que o aviso foi aberto, para medir a proporção de avisos abertos em 7 dias.
 - **Medição:** duração por etapa, custo por página, taxa de falha e proporção de falas editadas, separados por idioma.
 
 ### Ordem sugerida de construção

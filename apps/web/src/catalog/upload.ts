@@ -10,6 +10,7 @@ import { and, eq } from 'drizzle-orm';
 import { v7 as uuidv7 } from 'uuid';
 import { getDb } from '@/db';
 import { chapters, editions, pages, series } from '@/db/schema';
+import { announceChapter } from '@/notices/server';
 import { putFile, removeFiles } from '@/storage';
 import { checkImage, readPages, UploadError } from './archive';
 import { ARCHIVE_MAX_BYTES, chapterState, numberFromFileName, type PageLanguage } from './rules';
@@ -59,6 +60,8 @@ export interface NewChapter {
   replace: boolean;
   /** Administrador que declarou o direito de uso. */
   confirmedBy: string;
+  /** Une em um aviso os capítulos enviados juntos. */
+  batchId: string;
 }
 
 async function findEdition({ seriesId, number, language }: NewChapter) {
@@ -121,6 +124,11 @@ export async function addChapter(chapter: NewChapter, body: ReadableStream<Uint8
       });
       await tx.insert(pages).values(rows);
       await tx.update(series).set({ updatedAt: new Date() }).where(eq(series.id, seriesId));
+      // A versão em outro idioma de um capítulo que já existia não gera outro aviso.
+      if (current.length === 0) {
+        const { batchId, confirmedBy: addedBy } = chapter;
+        await announceChapter(tx, { seriesId, chapterId: row.id, batchId, addedBy });
+      }
       return {
         chapterId: row.id,
         languages: [...new Set([...current.map((edition) => edition.language), language])],

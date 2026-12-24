@@ -63,7 +63,7 @@
     "emailTaken": "Ya existe una cuenta con este correo.",
     "tooMany": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
     "expiredLink": "Este enlace caducó o ya se usó.",
-    "failed": "No funcionó. Inténtalo de nuevo.",
+    "failed": "Algo salió mal. Inténtalo de nuevo.",
     "signIn": "Entrar",
     "signInTitle": "Entrar",
     "signInText": "Tus mangas y los capítulos que leíste.",
@@ -188,6 +188,7 @@
     "chapters": "{count, plural, one {# capítulo} other {# capítulos}}",
     "show": "Mostrar",
     "all": "Todos",
+    "favorites": "Favoritos",
     "recent": "Leídos hace poco",
     "language": "Idioma",
     "any": "Cualquier idioma",
@@ -242,5 +243,25 @@
       "forbidden": "No puedes hacer eso en este comentario.",
       "failed": "Algo salió mal. Inténtalo de nuevo."
     }
+  },
+  "Favorites": {
+    "add": "Agregar a favoritos",
+    "remove": "En favoritos",
+    "before": "Agrégalo a favoritos para recibir avisos de capítulos nuevos.",
+    "after": "Recibes un aviso cuando salga un capítulo nuevo.",
+    "silent": "Los avisos están desactivados en tu cuenta.",
+    "signIn": "Entra en tu cuenta para agregar favoritos.",
+    "failed": "Algo salió mal. Inténtalo de nuevo."
+  },
+  "Notices": {
+    "label": "Notificaciones{count, plural, =0 {} one {, # nueva} other {, # nuevas}}",
+    "title": "Notificaciones",
+    "markRead": "Marcar como leídas",
+    "chapters": "Capítulos {numbers}",
+    "range": "{count} capítulos nuevos, del {first, number, ::group-off} al {last, number, ::group-off}",
+    "fresh": "Nuevo",
+    "none": "Todavía no hay avisos.",
+    "about": "Recibes avisos de los mangas que agregaste a favoritos.",
+    "failed": "Algo salió mal. Inténtalo de nuevo."
   }
 }

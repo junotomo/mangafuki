@@ -26,7 +26,7 @@ test.beforeAll(async ({ browser }) => {
   }
   await context.close();
 });
-test.beforeEach(() => db.query('delete from visits'));
+test.beforeEach(() => db.query('truncate visits, favorites'));
 test.afterAll(() => db.end());
 
 /** Grava leitores direto no banco, para escolher o dia. */
@@ -128,6 +128,21 @@ test('o banner passa por seis mangás e volta ao primeiro', async ({ page }) => 
   await expect(title).toHaveText(name(2));
   await banner(page).getByRole('link', { name: 'Ler cap. 1' }).click();
   await expect(page).toHaveURL(`/pt-BR/manga/${ids[2]}/1`);
+});
+
+test('leitores e favoritos somam na ordem do banner, e o Top 10 conta só leitores', async ({ page }) => {
+  await signUp(page, newEmail());
+  await addReaders(0, 2, dayOf(new Date()));
+  await addReaders(1, 2, dayOf(new Date()));
+  for (const index of [1, 2]) {
+    expect((await page.request.put(`/api/favoritos/${ids[index]}`)).status()).toBe(200);
+  }
+  await page.goto('/pt-BR');
+  for (const index of [1, 0, 2]) {
+    await expect(banner(page).getByRole('heading')).toHaveText(name(index));
+    await banner(page).getByRole('button', { name: 'Próximo mangá' }).click();
+  }
+  await expect(topTitles(page)).toHaveText([name(0), name(1)]);
 });
 
 test('banner e Top 10 sem falhas de acessibilidade', async ({ page }) => {

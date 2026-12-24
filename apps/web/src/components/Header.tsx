@@ -1,5 +1,6 @@
 import { AddChaptersLink, HeaderAccount } from '@/auth/AccountActions';
 import { Link } from '@/i18n/navigation';
+import { NoticeBell } from '@/notices/NoticeBell';
 import styles from './Header.module.css';
 import { HeaderTools } from './HeaderTools';
 import { Logo } from './Icon';
@@ -24,6 +25,7 @@ export function Header() {
         <Search />
         <HeaderTools>
           <AddChaptersLink />
+          <NoticeBell />
           <HeaderAccount />
         </HeaderTools>
       </div>

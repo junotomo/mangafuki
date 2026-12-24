@@ -12,9 +12,10 @@ export interface CatalogItem {
   languages: PageLanguage[];
   /** Último capítulo que a pessoa abriu. */
   last: { number: number; readAt: Date } | null;
+  favorite: boolean;
 }
 
-export const shows = ['all', 'recent'] as const;
+export const shows = ['all', 'favorites', 'recent'] as const;
 export const languageFilters = ['any', 'en', 'ja'] as const;
 export const orders = ['updated', 'title', 'chapters'] as const;
 
@@ -59,7 +60,10 @@ export function filterCatalog(
     chapters: (a: CatalogItem, b: CatalogItem) => b.chapterCount - a.chapterCount,
   }[order];
   return items
-    .filter(({ last }) => show === 'all' || (last && now.getTime() - last.readAt.getTime() < RECENT_MS))
+    .filter(({ last, favorite }) => {
+      if (show === 'favorites') return favorite;
+      return show === 'all' || (last && now.getTime() - last.readAt.getTime() < RECENT_MS);
+    })
     .filter(({ languages }) => language === 'any' || languages.includes('en') === (language === 'en'))
     .sort((a, b) => compare(a, b) || byTitle.compare(a.title, b.title));
 }

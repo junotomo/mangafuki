@@ -243,3 +243,59 @@ export const commentReports = pgTable(
   },
   (table) => [primaryKey({ columns: [table.commentId, table.reporterId] })],
 );
+
+/** Mangás que cada pessoa acompanha. */
+export const favorites = pgTable(
+  'favorites',
+  {
+    userId: userId(),
+    seriesId: uuid('series_id')
+      .notNull()
+      .references(() => series.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.seriesId] }),
+    index('favorites_series_id_idx').on(table.seriesId),
+  ],
+);
+
+/** Aviso de capítulo novo de um favorito. Os capítulos do mesmo envio ficam em um aviso só. */
+export const notices = pgTable(
+  'notices',
+  {
+    id: id(),
+    userId: userId(),
+    seriesId: uuid('series_id')
+      .notNull()
+      .references(() => series.id, { onDelete: 'cascade' }),
+    /** Envio que trouxe os capítulos. */
+    batchId: uuid('batch_id').notNull(),
+    createdAt: createdAt(),
+    /** Muda quando o mesmo envio traz mais um capítulo. */
+    updatedAt: updatedAt(),
+    readAt: instant('read_at'),
+    /** Primeira vez que a pessoa abriu o aviso. É a base da medida de avisos abertos. */
+    openedAt: instant('opened_at'),
+  },
+  (table) => [
+    uniqueIndex('notices_user_id_series_id_batch_id_idx').on(table.userId, table.seriesId, table.batchId),
+    index('notices_user_id_updated_at_idx').on(table.userId, table.updatedAt),
+  ],
+);
+
+export const noticeChapters = pgTable(
+  'notice_chapters',
+  {
+    noticeId: uuid('notice_id')
+      .notNull()
+      .references(() => notices.id, { onDelete: 'cascade' }),
+    chapterId: uuid('chapter_id')
+      .notNull()
+      .references(() => chapters.id, { onDelete: 'cascade' }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.noticeId, table.chapterId] }),
+    index('notice_chapters_chapter_id_idx').on(table.chapterId),
+  ],
+);

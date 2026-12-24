@@ -25,6 +25,8 @@ export interface ChapterToSend {
   title: string;
   language: PageLanguage;
   replace: boolean;
+  /** O mesmo em todos os capítulos enviados juntos. */
+  batch: string;
 }
 
 /** Envia um capítulo. Usa XMLHttpRequest porque o `fetch` não informa o andamento do envio. */
@@ -34,6 +36,7 @@ export function sendChapter(chapter: ChapterToSend, onProgress: (percent: number
     number: String(chapter.number),
     title: chapter.title,
     language: chapter.language,
+    batch: chapter.batch,
     file: chapter.file.name,
     // O formulário só envia depois que o administrador marca a declaração.
     rights: 'yes',

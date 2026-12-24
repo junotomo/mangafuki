@@ -12,7 +12,7 @@ import { TopTen } from '@/home/TopTen';
 import { Link } from '@/i18n/navigation';
 import { ChapterLink } from '@/reading/ChapterLink';
 import { periodStarts } from '@/reading/periods';
-import { listMostRead } from '@/reading/popularity';
+import { listMostPopular, listMostRead } from '@/reading/popularity';
 import { listVisited } from '@/reading/server';
 
 const BANNER = 6;
@@ -31,7 +31,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
     listLatest(viewer, 12),
     listVisited(viewer, 4),
     listCatalog(viewer),
-    listMostRead(viewer, null, BANNER),
+    listMostPopular(viewer, BANNER),
     listMostRead(viewer, since.week, TOP),
     listMostRead(viewer, since.month, TOP),
     listMostRead(viewer, since.year, TOP),

@@ -50,6 +50,13 @@
       "when": 1798133100788,
       "tag": "0006_comentarios",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798133603768,
+      "tag": "0007_favoritos_e_avisos",
+      "breakpoints": true
     }
   ]
 }

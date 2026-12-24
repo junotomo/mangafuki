@@ -1,4 +1,4 @@
-import { validate } from 'uuid';
+import { validate, v7 as uuidv7 } from 'uuid';
 import { UploadError } from '@/catalog/archive';
 import { asAdmin } from '@/catalog/http';
 import { isPageLanguage, readChapterNumber, TITLE_MAX } from '@/catalog/rules';
@@ -12,6 +12,7 @@ export async function POST(request: Request) {
     const number = readChapterNumber(params.get('number') ?? '');
     const title = params.get('title')?.trim() || null;
     const language = params.get('language');
+    const batchId = params.get('batch') ?? uuidv7();
     if (params.get('rights') !== 'yes') throw new UploadError('noRights');
     if (
       !validate(seriesId) ||
@@ -19,6 +20,7 @@ export async function POST(request: Request) {
       number === null ||
       (title?.length ?? 0) > TITLE_MAX ||
       !isPageLanguage(language) ||
+      !validate(batchId) ||
       !request.body
     ) {
       throw new UploadError('badRequest');
@@ -32,6 +34,7 @@ export async function POST(request: Request) {
         fileName: params.get('file') ?? '',
         replace: params.get('replace') === 'yes',
         confirmedBy: adminId,
+        batchId,
       },
       request.body,
     );

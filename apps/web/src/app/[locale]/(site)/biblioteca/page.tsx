@@ -27,7 +27,7 @@ export default async function LibraryPage({ params, searchParams }: Props) {
   const tSeries = await getTranslations('Series');
   const viewer = await getViewer(await headers());
   const filter = readFilter(await searchParams);
-  // Sem conta não há histórico, então o filtro também não aparece.
+  // Sem conta não há favoritos nem histórico, então o filtro também não aparece.
   if (!viewer) filter.show = 'all';
   const catalog = await listCatalog(viewer);
   const items = filterCatalog(catalog, filter, locale, new Date());
@@ -48,7 +48,7 @@ export default async function LibraryPage({ params, searchParams }: Props) {
           {t('count', { count: items.length })}
         </p>
       </div>
-      <Filters filter={filter} hasHistory={viewer !== null} />
+      <Filters filter={filter} signedIn={viewer !== null} />
       {items.length === 0 && (
         <div className={styles.empty}>
           <p>{t('none')}</p>

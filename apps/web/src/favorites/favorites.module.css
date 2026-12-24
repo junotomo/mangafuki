@@ -1,0 +1,11 @@
+.button[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+
+.hint {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mf-space-3);
+}

@@ -157,6 +157,12 @@
   gap: var(--mf-space-3);
 }
 
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mf-space-3);
+}
+
 .talk {
   display: flex;
   flex-direction: column;

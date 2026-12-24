@@ -188,6 +188,7 @@
     "chapters": "{count, plural, one {# chapter} other {# chapters}}",
     "show": "Show",
     "all": "All",
+    "favorites": "Favorites",
     "recent": "Read recently",
     "language": "Language",
     "any": "Any language",
@@ -242,5 +243,25 @@
       "forbidden": "You cannot do that to this comment.",
       "failed": "Something went wrong. Try again."
     }
+  },
+  "Favorites": {
+    "add": "Add to favorites",
+    "remove": "In favorites",
+    "before": "Add it to your favorites to hear about new chapters.",
+    "after": "You get a notification when a new chapter comes out.",
+    "silent": "Notifications are turned off in your account.",
+    "signIn": "Sign in to add favorites.",
+    "failed": "Something went wrong. Try again."
+  },
+  "Notices": {
+    "label": "Notifications{count, plural, =0 {} one {, # new} other {, # new}}",
+    "title": "Notifications",
+    "markRead": "Mark as read",
+    "chapters": "Chapters {numbers}",
+    "range": "{count} new chapters, {first, number, ::group-off} to {last, number, ::group-off}",
+    "fresh": "New",
+    "none": "No notifications yet.",
+    "about": "You get notifications for the manga in your favorites.",
+    "failed": "Something went wrong. Try again."
   }
 }

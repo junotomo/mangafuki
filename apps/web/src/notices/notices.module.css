@@ -1,0 +1,147 @@
+.bell {
+  position: relative;
+}
+
+.bell .button {
+  position: relative;
+  width: 2.5rem;
+  padding: 0;
+}
+
+.count {
+  position: absolute;
+  inset-block-start: -0.375rem;
+  inset-inline-end: -0.375rem;
+  min-width: 1.25rem;
+  padding-inline: 0.25rem;
+  border-radius: 1rem;
+  background: var(--mf-primary);
+  color: var(--mf-on-primary);
+  font: var(--mf-text-small);
+  font-weight: 700;
+  text-align: center;
+}
+
+.panel {
+  position: absolute;
+  z-index: 6;
+  inset-block-start: calc(100% + 0.375rem);
+  inset-inline-end: 0;
+  overflow: auto;
+  width: 24rem;
+  max-height: calc(100dvh - 9rem);
+  padding: var(--mf-space-3);
+  border: 1px solid var(--mf-border-control);
+  border-radius: var(--mf-radius-md);
+  background: var(--mf-surface);
+  color: var(--mf-text);
+}
+
+.bell:focus,
+.panel:focus {
+  outline: none;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mf-space-2);
+}
+
+.panel h2 {
+  margin: 0;
+  font: var(--mf-text-heading);
+}
+
+.panel p {
+  margin: 0;
+  padding: var(--mf-space-2);
+}
+
+.quiet {
+  min-height: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mf-text-muted);
+  font: var(--mf-text-small);
+  cursor: pointer;
+}
+
+.quiet:hover {
+  color: var(--mf-text);
+  text-decoration: underline;
+}
+
+.panel ul {
+  margin: 0;
+  margin-block: var(--mf-space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.panel li a {
+  display: flex;
+  align-items: center;
+  gap: var(--mf-space-3);
+  padding: var(--mf-space-2);
+  border-radius: var(--mf-radius-sm);
+  color: var(--mf-text);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.panel li a:hover {
+  background: var(--mf-surface-sunken);
+}
+
+.panel li a:focus-visible {
+  outline-offset: -2px;
+}
+
+.panel img {
+  flex: none;
+  width: 3rem;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--mf-radius-sm);
+  object-fit: cover;
+}
+
+.panel li a > span:not(.fresh) {
+  flex: 1;
+  min-width: 0;
+}
+
+.panel li a > span > * {
+  display: block;
+}
+
+.panel strong {
+  font: var(--mf-text-label);
+}
+
+.panel .muted {
+  color: var(--mf-text-muted);
+  font: var(--mf-text-small);
+}
+
+.fresh {
+  flex: none;
+  color: var(--mf-link);
+  font: var(--mf-text-label);
+}
+
+/* No celular, o painel ocupa a largura da tela, abaixo do topo. */
+@media (max-width: 640px) {
+  .bell {
+    position: static;
+  }
+
+  .panel {
+    inset-block-start: 3.75rem;
+    inset-inline: var(--mf-space-4);
+    width: auto;
+  }
+}

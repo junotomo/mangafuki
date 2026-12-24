@@ -1,8 +1,8 @@
 import 'server-only';
-import { and, countDistinct, desc, eq, gte, inArray } from 'drizzle-orm';
+import { and, count, countDistinct, desc, eq, gt, gte, inArray, sql } from 'drizzle-orm';
 import { canRead, type Viewer } from '@/catalog/access';
 import { getDb } from '@/db';
-import { chapters, series, visits } from '@/db/schema';
+import { chapters, favorites, series, visits } from '@/db/schema';
 import { dayOf } from './periods';
 
 const readerOf = (viewer: Viewer, visitor: string | null) =>
@@ -38,8 +38,8 @@ export interface Ranked {
   readers: number;
 }
 
-/** Mangás com mais leitores desde um dia, ou desde o começo. Cada pessoa conta uma vez por mangá. */
-export async function listMostRead(viewer: Viewer, since: string | null, limit: number): Promise<Ranked[]> {
+/** Mangás com mais leitores desde um dia. Cada pessoa conta uma vez por mangá. */
+export async function listMostRead(viewer: Viewer, since: string, limit: number): Promise<Ranked[]> {
   if (!canRead(viewer)) return [];
   const db = getDb();
   const readers = countDistinct(visits.reader);
@@ -50,10 +50,35 @@ export async function listMostRead(viewer: Viewer, since: string | null, limit: 
     .where(
       and(
         inArray(series.id, db.select({ id: chapters.seriesId }).from(chapters)),
-        since ? gte(visits.day, since) : undefined,
+        gte(visits.day, since),
       ),
     )
     .groupBy(series.id)
     .orderBy(desc(readers), series.title, series.id)
+    .limit(limit);
+}
+
+/** Mangás mais populares de todo o tempo. Cada leitor e cada favorito vale um ponto. */
+export async function listMostPopular(viewer: Viewer, limit: number): Promise<{ id: string }[]> {
+  if (!canRead(viewer)) return [];
+  const db = getDb();
+  const read = db
+    .select({ seriesId: visits.seriesId, total: countDistinct(visits.reader).as('readers') })
+    .from(visits)
+    .groupBy(visits.seriesId)
+    .as('read');
+  const liked = db
+    .select({ seriesId: favorites.seriesId, total: count().as('likes') })
+    .from(favorites)
+    .groupBy(favorites.seriesId)
+    .as('liked');
+  const points = sql<number>`coalesce(${read.total}, 0) + coalesce(${liked.total}, 0)`;
+  return db
+    .select({ id: series.id })
+    .from(series)
+    .leftJoin(read, eq(read.seriesId, series.id))
+    .leftJoin(liked, eq(liked.seriesId, series.id))
+    .where(and(inArray(series.id, db.select({ id: chapters.seriesId }).from(chapters)), gt(points, 0)))
+    .orderBy(desc(points), series.title, series.id)
     .limit(limit);
 }

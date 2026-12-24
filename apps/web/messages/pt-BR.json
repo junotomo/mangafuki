@@ -188,6 +188,7 @@
     "chapters": "{count, plural, one {# capítulo} other {# capítulos}}",
     "show": "Mostrar",
     "all": "Todos",
+    "favorites": "Favoritos",
     "recent": "Lidos há pouco",
     "language": "Idioma",
     "any": "Qualquer idioma",
@@ -242,5 +243,25 @@
       "forbidden": "Você não pode fazer isso neste comentário.",
       "failed": "Não deu certo. Tente de novo."
     }
+  },
+  "Favorites": {
+    "add": "Favoritar",
+    "remove": "Nos favoritos",
+    "before": "Favorite para receber avisos de capítulos novos.",
+    "after": "Você recebe um aviso quando sair capítulo novo.",
+    "silent": "Os avisos estão desligados na sua Conta.",
+    "signIn": "Entre na sua conta para favoritar.",
+    "failed": "Não deu certo. Tente de novo."
+  },
+  "Notices": {
+    "label": "Notificações{count, plural, =0 {} one {, # nova} other {, # novas}}",
+    "title": "Notificações",
+    "markRead": "Marcar como lidas",
+    "chapters": "Capítulos {numbers}",
+    "range": "{count} capítulos novos, do {first, number, ::group-off} ao {last, number, ::group-off}",
+    "fresh": "Novo",
+    "none": "Nenhum aviso ainda.",
+    "about": "Você recebe avisos dos mangás que favoritou.",
+    "failed": "Não deu certo. Tente de novo."
   }
 }

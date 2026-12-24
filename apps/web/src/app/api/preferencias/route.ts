@@ -1,9 +1,7 @@
+import { reply } from '@/api';
 import { getAuth } from '@/auth/server';
 import { parseChange } from '@/preferences/rules';
 import { readPreferences, savePreferences } from '@/preferences/server';
-
-const reply = (body: unknown, status = 200) =>
-  Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 
 async function userIdOf(request: Request) {
   const session = await getAuth().api.getSession({ headers: request.headers });

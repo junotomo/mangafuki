@@ -2,7 +2,7 @@ import 'server-only';
 import { and, asc, count, countDistinct, desc, eq, inArray, min, sql } from 'drizzle-orm';
 import { validate } from 'uuid';
 import { getDb } from '@/db';
-import { chapters, editions, pages, readings, series } from '@/db/schema';
+import { chapters, editions, favorites, pages, readings, series } from '@/db/schema';
 import { canRead, type Viewer } from './access';
 import type { CatalogItem } from './library';
 import type { PageLanguage } from './rules';
@@ -164,7 +164,7 @@ export async function findChapterPages(
 export async function listCatalog(viewer: Viewer): Promise<CatalogItem[]> {
   if (!canRead(viewer)) return [];
   const db = getDb();
-  const [rows, read] = await Promise.all([
+  const [rows, read, liked] = await Promise.all([
     db
       .select({
         id: series.id,
@@ -187,11 +187,15 @@ export async function listCatalog(viewer: Viewer): Promise<CatalogItem[]> {
           .innerJoin(chapters, eq(readings.chapterId, chapters.id))
           .where(eq(readings.userId, viewer.id))
       : [],
+    viewer
+      ? db.select({ id: favorites.seriesId }).from(favorites).where(eq(favorites.userId, viewer.id))
+      : [],
   ]);
   const last = new Map(read.map(({ seriesId, ...reading }) => [seriesId, reading]));
   return rows.map((row) => ({
     ...row,
     firstChapter: Number(row.firstChapter),
     last: last.get(row.id) ?? null,
+    favorite: liked.some(({ id }) => id === row.id),
   }));
 }

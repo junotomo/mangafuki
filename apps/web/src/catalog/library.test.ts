@@ -13,13 +13,14 @@ const item = (title: string, changes: Partial<CatalogItem> = {}): CatalogItem =>
   firstChapter: 1,
   languages: ['ja'],
   last: null,
+  favorite: false,
   ...changes,
 });
 const items = [
   item('O carteiro da chuva', { originalTitle: '雨の配達人', updatedAt: daysAgo(3), chapterCount: 9 }),
   item('Água-viva', { languages: ['ja', 'en'], last: { number: 2, readAt: daysAgo(2) } }),
   item('Carta ao mar', { languages: ['en'], updatedAt: daysAgo(2), last: { number: 1, readAt: daysAgo(31) } }),
-  item('Barco', { originalTitle: 'ガラス', updatedAt: daysAgo(4) }),
+  item('Barco', { originalTitle: 'ガラス', updatedAt: daysAgo(4), favorite: true }),
 ];
 const titles = (found: CatalogItem[]) => found.map(({ title }) => title);
 const filtered = (query: Record<string, string>) =>
@@ -28,6 +29,9 @@ const filtered = (query: Record<string, string>) =>
 describe('biblioteca', () => {
   test('sem filtro, vem do atualizado há menos tempo', () => {
     expect(filtered({})).toEqual(['Água-viva', 'Carta ao mar', 'O carteiro da chuva', 'Barco']);
+  });
+  test('Só os favoritos', () => {
+    expect(filtered({ mostrar: 'favorites' })).toEqual(['Barco']);
   });
   test('Só Japanese, por nome', () => {
     expect(filtered({ idioma: 'ja', ordem: 'title' })).toEqual(['Barco', 'O carteiro da chuva']);
