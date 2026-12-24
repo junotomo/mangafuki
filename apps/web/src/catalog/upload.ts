@@ -11,7 +11,7 @@ import { v7 as uuidv7 } from 'uuid';
 import { getDb } from '@/db';
 import { chapters, editions, pages, series } from '@/db/schema';
 import { announceChapter } from '@/notices/server';
-import { putFile, removeFiles } from '@/storage';
+import { openUpload, putFile, readFile, removeFiles } from '@/storage';
 import { checkImage, readPages, UploadError } from './archive';
 import { ARCHIVE_MAX_BYTES, chapterState, numberFromFileName, type PageLanguage } from './rules';
 
@@ -29,7 +29,7 @@ export async function createSeries({ cover, ...texts }: NewSeries) {
   const image = await checkImage(cover);
   const id = uuidv7();
   const coverKey = `covers/${id}.${image.extension}`;
-  await putFile(coverKey, image.bytes);
+  await putFile(coverKey, image.bytes, image.contentType);
   try {
     await getDb().insert(series).values({ id, ...texts, coverKey, coverType: image.contentType });
   } catch (error) {
@@ -37,6 +37,32 @@ export async function createSeries({ cover, ...texts }: NewSeries) {
     throw error;
   }
   return { id, title: texts.title };
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Cada administrador tem uma pasta, para um não usar o envio de outro. */
+const uploadKey = (adminId: string, uploadId: string) => `uploads/${adminId}/${uploadId}`;
+
+/** Prepara o envio direto de um arquivo grande. `url` é `null` se ele deve vir no corpo do pedido. */
+export async function startUpload(adminId: string) {
+  const id = uuidv7();
+  const before = new Date(Date.now() - DAY_MS);
+  return { id, url: await openUpload(uploadKey(adminId, id), { prefix: uploadKey(adminId, ''), before }) };
+}
+
+/** Transforma em capítulo um arquivo que já foi enviado direto, e apaga o arquivo no fim. */
+export async function addUploadedChapter(chapter: NewChapter, uploadId: string) {
+  const key = uploadKey(chapter.confirmedBy, uploadId);
+  const file = await readFile(key);
+  if (!file) throw new UploadError('badRequest');
+  try {
+    return await addChapter(chapter, file.body);
+  } finally {
+    // Uma recusa antes da leitura deixaria a conexão com o armazenamento aberta.
+    await file.body.cancel().catch(() => {});
+    await removeFiles(key).catch((error) => console.error('O arquivo enviado não foi apagado.', error));
+  }
 }
 
 /** Grava o envio em um arquivo temporário, porque o índice de um ZIP fica no fim. */
@@ -95,7 +121,7 @@ export async function addChapter(chapter: NewChapter, body: ReadableStream<Uint8
     for await (const { bytes, extension, ...image } of readPages(file)) {
       const position = rows.length + 1;
       const storageKey = `${editionFolder(editionId)}/${position}.${extension}`;
-      await putFile(storageKey, bytes);
+      await putFile(storageKey, bytes, image.contentType);
       rows.push({ id: uuidv7(), editionId, position, storageKey, ...image });
     }
 

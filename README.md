@@ -35,6 +35,18 @@ Abra http://localhost:3000. Em desenvolvimento, o e-mail de recuperar a senha ap
 
 Os textos das telas ficam em `apps/web/messages`, um arquivo por idioma. Um teste falha se faltar uma chave. O `mangafuki-ds` ainda não está no npm, por isso o pacote fica em `apps/web/vendor`.
 
+## Publicar
+
+O site cabe nos planos gratuitos da [Vercel](https://vercel.com) e do [Neon](https://neon.com). O plano gratuito da Vercel é só para uso pessoal ou não comercial.
+
+1. No Neon, crie um projeto na região AWS US East 1 (N. Virginia), a mesma da Vercel, e um balde (bucket) privado para as imagens.
+2. Na Vercel, importe este repositório e escolha `apps/web` como pasta raiz (Root Directory).
+3. Preencha as variáveis de ambiente do `.env.example`. `DATABASE_URL` é o endereço com pooler, e `DATABASE_URL_UNPOOLED` é o direto. `BETTER_AUTH_URL` é o endereço do site. `STORAGE_DIR` não é usado.
+4. Publique. Cada publicação em produção aplica as migrações do banco antes de gerar o site.
+5. Crie sua conta no site e, no SQL Editor do Neon, rode `UPDATE users SET role = 'admin' WHERE email = 'seu@email.com';`.
+
+Os arquivos dos capítulos vão direto do navegador para o balde, porque a Vercel aceita no máximo 4,5 MB por pedido. O balde precisa aceitar `PUT` de outros endereços (CORS), como os criados no painel do Neon.
+
 ## Documentação
 
 - [Visão do produto](docs/produto.md)

@@ -126,7 +126,7 @@
       "badRequest": "Confira os dados e tente de novo.",
       "noRights": "Declare que a obra é autorizada ou de uso livre.",
       "noSeries": "Este mangá não existe mais. Recarregue a página.",
-      "tooLarge": "O arquivo é grande demais. O limite é 200 MB por capítulo, 30 MB por página e 10 MB para a capa.",
+      "tooLarge": "O arquivo é grande demais. O limite é 200 MB por capítulo, 30 MB por página e 4 MB para a capa.",
       "corrupt": "Não foi possível abrir o arquivo. Use um CBZ ou ZIP sem senha.",
       "noImages": "O arquivo não tem imagens JPG, PNG ou WebP.",
       "tooManyPages": "O arquivo tem mais de 300 páginas.",

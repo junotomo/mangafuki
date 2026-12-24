@@ -1,5 +1,6 @@
 import type { Locale } from 'next-intl';
 import {
+  bigint,
   boolean,
   date,
   index,
@@ -86,6 +87,14 @@ export const verifications = pgTable(
   },
   (table) => [index('verifications_identifier_idx').on(table.identifier)],
 );
+
+/** Tentativas recentes por endereço, para limitar quem tenta adivinhar senhas. */
+export const rateLimits = pgTable('rate_limits', {
+  id: id(),
+  key: text('key').notNull().unique(),
+  count: integer('count').notNull(),
+  lastRequest: bigint('last_request', { mode: 'number' }).notNull(),
+});
 
 /** Escolhas de cada usuário. A linha nasce na primeira visita com a conta aberta. */
 export const preferences = pgTable('preferences', {

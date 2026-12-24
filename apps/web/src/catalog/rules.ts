@@ -12,7 +12,8 @@ export const TITLE_MAX = 200;
 export const DESCRIPTION_MAX = 2000;
 export const ARCHIVE_MAX_BYTES = 200 * 1024 * 1024;
 export const IMAGE_MAX_BYTES = 30 * 1024 * 1024;
-export const COVER_MAX_BYTES = 10 * 1024 * 1024;
+/** A capa passa pelo site, e a Vercel aceita no máximo 4,5 MB em um pedido. */
+export const COVER_MAX_BYTES = 4 * 1024 * 1024;
 export const PAGES_MAX = 300;
 
 /** Motivos para recusar um envio. O site mostra um texto para cada um. */

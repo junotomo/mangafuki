@@ -45,6 +45,8 @@ function createAuth() {
         await sendMail({ to: user.email, subject: t('resetSubject'), text: t('resetText', { url }) });
       },
     },
+    // No banco, porque a hospedagem pode rodar várias cópias do site.
+    rateLimit: { storage: 'database' },
     user: {
       // `input: false` impede que alguém escolha o próprio papel pela API.
       additionalFields: { role: { type: 'string', input: false, defaultValue: 'reader' } },

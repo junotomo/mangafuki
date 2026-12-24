@@ -52,7 +52,9 @@ export async function sendImage(request: Request, id: string, find: FindFile) {
     headers: {
       'Content-Type': found.contentType,
       'Content-Length': String(file.size),
-      'Cache-Control': 'private, max-age=3600',
+      // O catálogo é aberto a todos, então a hospedagem também pode guardar uma cópia por uma hora.
+      // Se `canRead` passar a separar pessoas, isto precisa voltar a ser `private`.
+      'Cache-Control': 'public, max-age=3600, s-maxage=3600',
       'X-Content-Type-Options': 'nosniff',
     },
   });

@@ -126,7 +126,7 @@
       "badRequest": "Check the details and try again.",
       "noRights": "Confirm that this work is authorized or free to use.",
       "noSeries": "This manga no longer exists. Reload the page.",
-      "tooLarge": "The file is too large. The limit is 200 MB per chapter, 30 MB per page and 10 MB for the cover.",
+      "tooLarge": "The file is too large. The limit is 200 MB per chapter, 30 MB per page and 4 MB for the cover.",
       "corrupt": "The file could not be opened. Use a CBZ or ZIP without a password.",
       "noImages": "The file has no JPG, PNG or WebP images.",
       "tooManyPages": "The file has more than 300 pages.",

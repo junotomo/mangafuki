@@ -229,6 +229,22 @@ test('só o administrador adiciona', async ({ page, playwright, baseURL }) => {
   expect(chapter.status()).toBe(403);
 });
 
+test('uma capa grande demais é recusada antes do envio', async ({ page }) => {
+  await signUpAdmin(page);
+  await page.goto('/pt-BR/adicionar');
+  await page.getByLabel('Mangá', { exact: true }).selectOption('Novo mangá');
+  await page.getByLabel('Arquivos dos capítulos').setInputFiles(upload('cap 1.cbz', await chapterFile()));
+  await page.getByLabel('Título', { exact: true }).last().fill('Capa enorme');
+  await page.getByLabel('Capa').setInputFiles({
+    name: 'capa.png',
+    mimeType: 'image/png',
+    buffer: Buffer.alloc(4 * 1024 * 1024 + 1),
+  });
+  await page.getByLabel('A obra é autorizada').check();
+  await page.getByRole('button', { name: 'Adicionar 1 capítulo' }).click();
+  await expect(page.getByText('O arquivo é grande demais.')).toBeVisible();
+});
+
 test('tela de adicionar sem falhas de acessibilidade', async ({ page }) => {
   await signUpAdmin(page);
   await page.goto('/pt-BR/adicionar');
