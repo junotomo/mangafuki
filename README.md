@@ -6,7 +6,7 @@ Site para ler mangás, acompanhar capítulos novos e conversar sobre eles.
 
 ## Como vai funcionar
 
-1. Você adiciona um ou vários capítulos, em japonês ou em inglês.
+1. O administrador publica os capítulos, em japonês ou em inglês.
 2. O site mostra em que idioma cada capítulo existe, e você lê no computador ou no celular.
 3. Você favorita um mangá, recebe avisos de capítulos novos e comenta.
 
@@ -39,4 +39,4 @@ Os textos das telas ficam em `apps/web/messages`, um arquivo por idioma. Um test
 
 ## Direitos autorais
 
-O repositório não contém páginas de mangá. O site é pensado para arquivos que o próprio usuário tem o direito de usar.
+O repositório não contém páginas de mangá. O catálogo do site aceita só obras autorizadas ou de uso livre.

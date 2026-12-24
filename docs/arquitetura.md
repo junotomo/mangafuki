@@ -4,7 +4,7 @@
 
 Este documento parte da [visão do produto](produto.md). As metas numéricas e as decisões são iniciais e ainda serão validadas.
 
-Cada usuário envia os próprios arquivos para uma biblioteca privada.
+O catálogo é um só para todos os leitores. O administrador publica as obras, e só entram obras autorizadas ou de uso livre.
 
 A interface existe em português, inglês e espanhol. Os mangás são traduzidos do japonês para inglês e português. São duas escolhas separadas: alguém pode usar o site em espanhol e ler em inglês.
 
@@ -114,10 +114,10 @@ O modelo é escolhido depois do teste de qualidade com os três. O processamento
 - **Evita:** obrigações da GPL sobre o código do site.
 - **Regra:** código e pesos de modelo têm a licença conferida e registrada antes de entrar. Código GPL não entra.
 
-### D8: Arquivos privados por padrão
+### D8: Catálogo único, publicado pelo administrador
 
 - **Evita:** distribuição de obras protegidas pelo site.
-- **Regra:** todo arquivo pertence a um usuário e só abre por URL temporária, após conferir o dono. A v1 não tem link público, e excluir uma obra apaga todos os arquivos dela.
+- **Regra:** só o administrador adiciona obras e capítulos, e declara que cada obra é autorizada ou de uso livre. Uma única regra decide quem pode ver cada obra, e as imagens passam por ela. Excluir uma obra apaga todos os arquivos dela.
 
 ### D9: Tradução ligada à fala e ao idioma
 
@@ -186,7 +186,7 @@ docs/              documentação
 
 ```mermaid
 erDiagram
-  USER ||--o{ SERIES : owns
+  USER ||--o{ SERIES : publishes
   SERIES ||--o{ CHAPTER : contains
   SERIES ||--o{ GLOSSARY_TERM : "defines per language"
   CHAPTER ||--o{ PAGE : contains
@@ -223,6 +223,6 @@ erDiagram
 
 ## Questões em aberto
 
-- De onde vêm os mangás? A resposta pode mudar D8, contas e hospedagem.
+- Quais obras autorizadas ou de uso livre entram primeiro no catálogo?
 - Qual é o teto de gasto por capítulo?
 - Quais páginas podem entrar no conjunto de teste, com direito de uso?

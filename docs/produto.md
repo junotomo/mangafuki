@@ -1,5 +1,7 @@
 # MangaFuki
 
+> Este documento descreve a tradução por IA, que está pausada. A primeira versão do site tem um catálogo único, publicado pelo administrador, com leitura, comentários, favoritos e avisos de capítulo novo.
+
 ## Resumo
 
 MangaFuki é um site que recebe páginas de mangá em japonês e devolve as mesmas páginas em inglês ou português. A IA encontra o texto, lê o japonês, traduz com o contexto da cena, apaga o original e escreve a tradução no lugar. A interface do site existe em português, inglês e espanhol.

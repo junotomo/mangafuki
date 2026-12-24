@@ -7,7 +7,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--mf-space-3) var(--mf-space-6);
-  max-width: 72rem;
+  max-width: 80rem;
   margin-inline: auto;
   padding: var(--mf-space-3) var(--mf-space-6);
 }
