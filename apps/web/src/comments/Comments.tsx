@@ -2,10 +2,12 @@
 
 import { Button, TextArea } from 'mangafuki-ds';
 import { useFormatter, useTranslations } from 'next-intl';
-import { type FormEvent, useRef, useState } from 'react';
-import { EntryLink } from '@/auth/AccountActions';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { AuthDialog } from '@/auth/AuthDialog';
+import { useRouter } from '@/i18n/navigation';
 import styles from './comments.module.css';
-import { COMMENT_MAX, type CommentItem } from './rules';
+import { forget, keep, recall } from './draft';
+import { cleanText, COMMENT_MAX, type CommentItem, textProblem } from './rules';
 import type { CommentsState, Problem } from './useComments';
 
 function Item({ item, comments, onRemoved }: { item: CommentItem; comments: CommentsState; onRemoved: () => void }) {
@@ -83,29 +85,60 @@ function Item({ item, comments, onRemoved }: { item: CommentItem; comments: Comm
   );
 }
 
-/** Campo de escrever e lista. Quem não entrou vê o convite no lugar do campo. */
-export function Comments({ comments }: { comments: CommentsState }) {
+/** Campo de escrever e lista. Quem não entrou só precisa da conta na hora de enviar. */
+export function Comments({ comments, google }: { comments: CommentsState; google: boolean }) {
   const t = useTranslations('Comments');
-  const auth = useTranslations('Auth');
+  const router = useRouter();
   const { page, failed, signedIn } = comments;
   const [text, setText] = useState('');
   const [spoiler, setSpoiler] = useState(false);
+  const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [moreProblem, setMoreProblem] = useState<Problem | null>(null);
   const list = useRef<HTMLUListElement>(null);
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (busy) return;
+  // Quem precisou sair da página para entrar encontra o que tinha escrito.
+  useEffect(() => {
+    const draft = recall(comments.place);
+    if (!draft) return;
+    forget(comments.place);
+    setText(draft.text);
+    setSpoiler(draft.spoiler);
+  }, [comments.place]);
+
+  async function publish(entered = false) {
     setBusy(true);
     const found = await comments.send(text, spoiler);
-    setProblem(found);
     setBusy(false);
+    // Uma sessão encerrada em outra aba também cai aqui.
+    if (found === 'signIn' && !entered) {
+      ask();
+      return;
+    }
+    setProblem(found);
     // Uma recusa mantém o texto no campo.
     if (found) return;
+    forget(comments.place);
     setText('');
     setSpoiler(false);
+    // A lista pedida quando a conta abriu pode ter saído antes deste comentário.
+    if (entered) comments.retry();
+  }
+
+  function ask() {
+    setProblem(null);
+    keep(comments.place, { text, spoiler });
+    setAsking(true);
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (busy) return;
+    const wrong = textProblem(cleanText(text));
+    if (wrong) setProblem(wrong);
+    else if (signedIn === false) ask();
+    else void publish();
   }
 
   async function loadMore() {
@@ -121,40 +154,43 @@ export function Comments({ comments }: { comments: CommentsState }) {
 
   return (
     <div className={styles.comments}>
-      {signedIn === false && (
-        <div className={styles.invite}>
-          <p>{t('invite')}</p>
-          <div className={styles.actions}>
-            <EntryLink to="/entrar" variant="primary">
-              {auth('signIn')}
-            </EntryLink>
-            <EntryLink to="/criar-conta">{auth('signUp')}</EntryLink>
-          </div>
+      <form className={styles.form} onSubmit={submit}>
+        <TextArea
+          label={t('write')}
+          rows={3}
+          maxLength={COMMENT_MAX}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+        />
+        <div className={styles.bar}>
+          <label className={styles.check}>
+            <input
+              type="checkbox"
+              checked={spoiler}
+              onChange={(event) => setSpoiler(event.target.checked)}
+            />
+            {t('spoiler')}
+          </label>
+          <Button type="submit" variant="primary" aria-disabled={busy}>
+            {t('send')}
+          </Button>
         </div>
-      )}
-      {signedIn && (
-        <form className={styles.form} onSubmit={submit}>
-          <TextArea
-            label={t('write')}
-            rows={3}
-            maxLength={COMMENT_MAX}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-          />
-          <div className={styles.bar}>
-            <label className={styles.check}>
-              <input
-                type="checkbox"
-                checked={spoiler}
-                onChange={(event) => setSpoiler(event.target.checked)}
-              />
-              {t('spoiler')}
-            </label>
-            <Button type="submit" variant="primary" aria-disabled={busy}>
-              {t('send')}
-            </Button>
-          </div>
-        </form>
+      </form>
+      {asking && (
+        <AuthDialog
+          reason={t('invite')}
+          google={google}
+          onClose={() => {
+            setAsking(false);
+            forget(comments.place);
+          }}
+          onDone={() => {
+            setAsking(false);
+            void publish(true);
+            // A página também mostra o que é de quem entrou, como os favoritos.
+            router.refresh();
+          }}
+        />
       )}
       {problem && (
         <p className={styles.failure} role="alert">

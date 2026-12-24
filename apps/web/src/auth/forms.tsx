@@ -12,10 +12,15 @@ import { safeReturnPath } from './rules';
 
 const useReturnPath = () => safeReturnPath(useSearchParams().get('voltar'));
 
-function GoogleButton() {
+/** Endereço para onde o Google devolve a pessoa. */
+function useCallbackURL() {
+  const locale = useLocale();
+  return `/${locale}${useReturnPath()}`;
+}
+
+function GoogleButton({ callbackURL }: { callbackURL: string }) {
   const t = useTranslations('Auth');
   const locale = useLocale();
-  const returnPath = useReturnPath();
   return (
     <>
       <div className={styles.or}>{t('or')}</div>
@@ -23,13 +28,62 @@ function GoogleButton() {
         onClick={() =>
           authClient.signIn.social({
             provider: 'google',
-            callbackURL: `/${locale}${returnPath}`,
+            callbackURL,
             errorCallbackURL: `/${locale}/entrar`,
           })
         }
       >
         {t('google')}
       </Button>
+    </>
+  );
+}
+
+interface FieldsProps {
+  google: boolean;
+  callbackURL: string;
+  /** A conta já está aberta. */
+  onDone: () => void;
+}
+
+/** Campos de entrar, iguais na tela e na janela. */
+export function SignInFields({ google, callbackURL, onDone }: FieldsProps) {
+  const t = useTranslations('Auth');
+  return (
+    <>
+      <AuthForm
+        names={['email', 'password']}
+        submitLabel={t('signIn')}
+        onSubmit={async (values) => {
+          const { error } = await authClient.signIn.email(values);
+          if (!error) onDone();
+          return error;
+        }}
+      >
+        <Link className={styles.forgot} href="/recuperar-senha">
+          {t('forgot')}
+        </Link>
+      </AuthForm>
+      {google && <GoogleButton callbackURL={callbackURL} />}
+    </>
+  );
+}
+
+/** Campos de criar conta, iguais na tela e na janela. */
+export function SignUpFields({ google, callbackURL, onDone }: FieldsProps) {
+  const t = useTranslations('Auth');
+  return (
+    <>
+      <AuthForm
+        names={['name', 'email', 'newPassword']}
+        submitLabel={t('signUp')}
+        onSubmit={async ({ name, email, newPassword }) => {
+          const { error } = await authClient.signUp.email({ name, email, password: newPassword });
+          if (!error) onDone();
+          return error;
+        }}
+      />
+      {google && <GoogleButton callbackURL={callbackURL} />}
     </>
   );
 }
@@ -64,20 +118,7 @@ export function SignInForm({ google }: { google: boolean }) {
           {t('failed')}
         </p>
       )}
-      <AuthForm
-        names={['email', 'password']}
-        submitLabel={t('signIn')}
-        onSubmit={async (values) => {
-          const { error } = await authClient.signIn.email(values);
-          if (!error) router.push(returnPath);
-          return error;
-        }}
-      >
-        <Link className={styles.forgot} href="/recuperar-senha">
-          {t('forgot')}
-        </Link>
-      </AuthForm>
-      {google && <GoogleButton />}
+      <SignInFields google={google} callbackURL={useCallbackURL()} onDone={() => router.push(returnPath)} />
       <p className={styles.other}>{t('noAccount')}</p>
       <Button asChild>
         <OtherDoor href="/criar-conta">{t('register')}</OtherDoor>
@@ -93,16 +134,7 @@ export function SignUpForm({ google }: { google: boolean }) {
   const returnPath = useReturnPath();
   return (
     <>
-      <AuthForm
-        names={['name', 'email', 'newPassword']}
-        submitLabel={t('signUp')}
-        onSubmit={async ({ name, email, newPassword }) => {
-          const { error } = await authClient.signUp.email({ name, email, password: newPassword });
-          if (!error) router.push(returnPath);
-          return error;
-        }}
-      />
-      {google && <GoogleButton />}
+      <SignUpFields google={google} callbackURL={useCallbackURL()} onDone={() => router.push(returnPath)} />
       <p className={styles.other}>
         {t('hasAccount')} <OtherDoor href="/entrar">{t('signIn')}</OtherDoor>
       </p>

@@ -35,9 +35,11 @@ interface Props {
   pages: Partial<Record<PageLanguage, PageImage[]>>;
   preferred: PageLanguage;
   initialMode: ReadingMode;
+  /** Mostra o Google na janela de entrar. */
+  google: boolean;
 }
 
-export function Reader({ series, chapters, index, pages, preferred, initialMode }: Props) {
+export function Reader({ series, chapters, index, pages, preferred, initialMode, google }: Props) {
   const t = useTranslations('Reader');
   const tSeries = useTranslations('Series');
   const nav = useTranslations('Nav');
@@ -113,7 +115,7 @@ export function Reader({ series, chapters, index, pages, preferred, initialMode 
     function onKey(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       // Nesses controles, as setas já têm outra função.
-      if ((event.target as Element).closest?.('select, input, textarea, aside, [role="radio"]')) return;
+      if ((event.target as Element).closest?.('select, input, textarea, aside, dialog, [role="radio"]')) return;
       if (event.key === 'ArrowLeft') goTo(at + 1);
       else if (event.key === 'ArrowRight') goTo(at - 1);
       else return;
@@ -296,7 +298,7 @@ export function Reader({ series, chapters, index, pages, preferred, initialMode 
             ref={panel}
           >
             <h2 id="comentarios-titulo">{tComments('ofChapter', { number })}</h2>
-            <Comments comments={comments} />
+            <Comments comments={comments} google={google} />
           </aside>
         )}
       </div>

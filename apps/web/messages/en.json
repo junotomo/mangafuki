@@ -88,7 +88,8 @@
     "askAgain": "Request another link",
     "passwordChanged": "Password changed. Sign in with the new one.",
     "skip": "Continue without an account",
-    "register": "Sign up"
+    "register": "Sign up",
+    "close": "Close"
   },
   "Mail": {
     "resetSubject": "Create a new MangaFuki password",

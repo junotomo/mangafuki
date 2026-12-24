@@ -65,6 +65,8 @@ export function useComments(series: string, number: number | null) {
     );
 
   return {
+    /** Identifica o mangá ou o capítulo. */
+    place: `${series}/${number ?? ''}`,
     page,
     failed,
     retry: () => setAttempt((now) => now + 1),

@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import { hasGoogle } from '@/auth/server';
 import { getViewer } from '@/catalog/access';
 import { findChapterPages, findSeries } from '@/catalog/queries';
 import { isPageLanguage, readChapterNumber } from '@/catalog/rules';
@@ -51,6 +52,7 @@ export default async function ReaderPage({ params }: Props) {
         pages={pages}
         preferred={isPageLanguage(chosen) ? chosen : (saved?.readingLanguage ?? DEFAULT_LANGUAGE)}
         initialMode={jar.get(MODE_COOKIE)?.value === 'scroll' ? 'scroll' : 'page'}
+        google={hasGoogle()}
       />
   );
 }

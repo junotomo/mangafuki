@@ -16,7 +16,6 @@
   background: var(--mf-surface);
 }
 
-.actions,
 .bar {
   display: flex;
   flex-wrap: wrap;

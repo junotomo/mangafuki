@@ -5,6 +5,7 @@ import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/serve
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
+import { hasGoogle } from '@/auth/server';
 import { canManage, getViewer } from '@/catalog/access';
 import styles from '@/catalog/catalog.module.css';
 import { allLanguages, Languages } from '@/catalog/Languages';
@@ -112,7 +113,7 @@ export default async function SeriesPage({ params }: PageProps<'/[locale]/manga/
             />
           )}
         </section>
-        <SeriesComments series={id} className={styles.talk} />
+        <SeriesComments series={id} google={hasGoogle()} className={styles.talk} />
       </div>
     </>
   );

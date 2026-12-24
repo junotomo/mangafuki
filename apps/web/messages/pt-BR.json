@@ -88,7 +88,8 @@
     "askAgain": "Pedir outro link",
     "passwordChanged": "Senha trocada. Entre com a senha nova.",
     "skip": "Continuar sem conta",
-    "register": "Cadastre-se"
+    "register": "Cadastre-se",
+    "close": "Fechar"
   },
   "Mail": {
     "resetSubject": "Crie uma nova senha no MangaFuki",

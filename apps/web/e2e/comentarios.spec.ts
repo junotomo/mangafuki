@@ -69,7 +69,7 @@ test('spoiler no capítulo 1 fica escondido para outra conta e não aparece no m
   await other.context().close();
 });
 
-test('visitante lê, vê o convite e volta ao mangá depois de entrar', async ({ page, browser }) => {
+test('visitante escreve, entra na janela e o comentário sai sem trocar de página', async ({ page, browser }) => {
   const email = newEmail();
   const member = await newPage(browser);
   await signUp(member, email);
@@ -78,18 +78,68 @@ test('visitante lê, vê o convite e volta ao mangá depois de entrar', async ({
 
   await openManga(page);
   await expect(page.getByText('Adorei')).toBeVisible();
-  await expect(page.getByText('Entre na sua conta para comentar.')).toBeVisible();
-  await expect(field(page)).toHaveCount(0);
+  await expect(page.getByRole('main').getByRole('link', { name: 'Entrar' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /Denunciar|Apagar/ })).toHaveCount(0);
   const refused = await post(page, { text: 'oi' });
   expect([refused.status(), await refused.json()]).toEqual([401, { problem: 'signIn' }]);
 
-  await page.getByRole('main').getByRole('link', { name: 'Entrar' }).click();
-  await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Senha').fill(password);
-  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Entrar' });
+  await send(page).click();
+  await expect(page.getByText('Escreva alguma coisa antes de enviar.')).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  await field(page).fill('Também gostei');
+  await send(page).click();
+  await expect(dialog.getByRole('heading')).toBeFocused();
+  // Desistir mantém o texto e devolve o foco.
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(send(page)).toBeFocused();
+  await expect(field(page)).toHaveValue('Também gostei');
+
+  await send(page).click();
+  await dialog.getByLabel('E-mail').fill(email);
+  await dialog.getByLabel('Senha').fill('senha-errada');
+  await dialog.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await expect(dialog.getByText('E-mail ou senha não conferem.')).toBeVisible();
+  await dialog.getByLabel('Senha').fill(password);
+  await dialog.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await expect(items(page)).toHaveText([/Também gostei/, /Adorei/]);
+  await expect(dialog).toHaveCount(0);
+  await expect(field(page)).toHaveValue('');
   await expect(page).toHaveURL(`/pt-BR/manga/${series}`);
-  await expect(field(page)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Sua conta, Bia' })).toBeVisible();
+  await expect(items(page).getByRole('button', { name: 'Apagar' })).toHaveCount(2);
+});
+
+test('no capítulo, o visitante se cadastra na janela, e o texto resiste a sair da página', async ({ page }) => {
+  await openTalk(page, 2);
+  await field(page).fill('Que final!');
+  await page.getByLabel('Contém spoiler').check();
+  await send(page).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'Esqueci minha senha' }).click();
+  await expect(page).toHaveURL(/recuperar-senha/);
+  await openTalk(page, 2);
+  await expect(field(page)).toHaveValue('Que final!');
+  await expect(page.getByLabel('Contém spoiler')).toBeChecked();
+
+  await send(page).click();
+  await page.getByRole('button', { name: 'Cadastre-se' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Criar conta' });
+  await expect(dialog.getByRole('heading')).toBeFocused();
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map((v) => v.id)).toEqual([]);
+  }
+  await dialog.getByLabel('Nome').fill('Caio');
+  await dialog.getByLabel('E-mail').fill(newEmail());
+  await dialog.getByLabel('Senha').fill(password);
+  await dialog.getByRole('button', { name: 'Criar conta' }).click();
+  await expect(items(page)).toHaveCount(1);
+  await expect(items(page)).toContainText('Caio');
+  await expect(page).toHaveURL(`/pt-BR/manga/${series}/2`);
+  await openTalk(page, 2);
+  await expect(field(page)).toHaveValue('');
 });
 
 test('só o autor ou o administrador apaga', async ({ page, browser }) => {
@@ -199,7 +249,7 @@ test('a lista longa vem em partes, sem repetir', async ({ page, browser }) => {
   const session = page.waitForResponse('**/api/auth/get-session*');
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await session;
-  await expect(page.getByText('Entre na sua conta para comentar.')).toBeVisible();
+  await expect(field(page)).toBeVisible();
   await expect(items(page)).toHaveCount(25);
 });
 
