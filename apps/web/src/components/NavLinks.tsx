@@ -7,6 +7,7 @@ import { Icon } from './Icon';
 
 const items = [
   { href: '/', label: 'home', icon: 'home' },
+  { href: '/biblioteca', label: 'library', icon: 'library' },
   { href: '/adicionar', label: 'add', icon: 'plus' },
   { href: '/conta', label: 'account', icon: 'user' },
 ] as const;

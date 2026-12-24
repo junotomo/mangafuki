@@ -4,6 +4,7 @@ import styles from './Header.module.css';
 import { HeaderTools } from './HeaderTools';
 import { Logo } from './Icon';
 import { NavLinks } from './NavLinks';
+import { Search } from './Search';
 
 export function Brand() {
   return (
@@ -20,6 +21,7 @@ export function Header() {
       <div className={styles.row}>
         <Brand />
         <NavLinks className={styles.menu} />
+        <Search />
         <HeaderTools>
           <AddChaptersLink />
           <HeaderAccount />

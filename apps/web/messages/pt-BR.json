@@ -11,7 +11,8 @@
     "theme": "Trocar tema claro ou escuro",
     "yourAccount": "Sua conta, {name}",
     "add": "Adicionar",
-    "addChapters": "Adicionar capítulos"
+    "addChapters": "Adicionar capítulos",
+    "library": "Biblioteca"
   },
   "Home": {
     "title": "Início",
@@ -173,5 +174,30 @@
     "allChapters": "Ver todos os capítulos",
     "broken": "Esta página não carregou.",
     "retry": "Tentar de novo"
+  },
+  "Search": {
+    "label": "Buscar mangá",
+    "count": "{count, plural, =0 {Nenhum mangá com esse nome.} one {# mangá encontrado} other {# mangás encontrados}}",
+    "failed": "A busca falhou. Tente de novo.",
+    "read": "Ler {title}, Cap. {number, number, ::group-off}"
+  },
+  "Library": {
+    "title": "Biblioteca",
+    "count": "{count, plural, one {# mangá} other {# mangás}}",
+    "chapters": "{count, plural, one {# capítulo} other {# capítulos}}",
+    "show": "Mostrar",
+    "all": "Todos",
+    "recent": "Lidos há pouco",
+    "language": "Idioma",
+    "any": "Qualquer idioma",
+    "onlyJapanese": "Só Japanese",
+    "order": "Ordenar por",
+    "orders": {
+      "updated": "Atualizados",
+      "title": "Nome, A a Z",
+      "chapters": "Mais capítulos"
+    },
+    "none": "Nenhum mangá com esses filtros.",
+    "clear": "Limpar filtros"
   }
 }

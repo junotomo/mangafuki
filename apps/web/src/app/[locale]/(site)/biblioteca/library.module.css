@@ -1,0 +1,68 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--mf-space-3);
+}
+
+.muted {
+  color: var(--mf-text-muted);
+  font: var(--mf-text-small);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mf-space-3) var(--mf-space-4);
+}
+
+.order {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mf-space-2);
+}
+
+.select {
+  min-height: 2.5rem;
+  padding-inline: var(--mf-space-3);
+  border: 1px solid var(--mf-border-control);
+  border-radius: var(--mf-radius-sm);
+  background: var(--mf-surface);
+  color: var(--mf-text);
+  font: var(--mf-text-label);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--mf-space-3);
+}
+
+/* Os botões por cima dos cartões não podem cobrir a barra do celular. */
+.grid {
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: var(--mf-space-4);
+}
+
+/* O link do título cobre o cartão inteiro. O botão fica por cima dele. */
+.grid .read {
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 861px) {
+  .order {
+    margin-inline-start: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

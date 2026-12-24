@@ -1,9 +1,10 @@
 import 'server-only';
-import { and, asc, count, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, count, countDistinct, desc, eq, inArray, min, sql } from 'drizzle-orm';
 import { validate } from 'uuid';
 import { getDb } from '@/db';
-import { chapters, editions, pages, series } from '@/db/schema';
+import { chapters, editions, pages, readings, series } from '@/db/schema';
 import { canRead, type Viewer } from './access';
+import type { CatalogItem } from './library';
 import type { PageLanguage } from './rules';
 
 export interface SeriesOption {
@@ -157,4 +158,39 @@ export async function findChapterPages(
   const result: Partial<Record<PageLanguage, PageImage[]>> = {};
   for (const { language, ...page } of rows) (result[language] ??= []).push(page);
   return result;
+}
+
+/** Todos os mangás com capítulo. O catálogo é de um administrador só, então cabe em uma lista. */
+export async function listCatalog(viewer: Viewer): Promise<CatalogItem[]> {
+  if (!canRead(viewer)) return [];
+  const db = getDb();
+  const [rows, read] = await Promise.all([
+    db
+      .select({
+        id: series.id,
+        title: series.title,
+        originalTitle: series.originalTitle,
+        updatedAt: series.updatedAt,
+        chapterCount: countDistinct(chapters.id),
+        firstChapter: min(chapters.number),
+        languages: sql<PageLanguage[]>`array_agg(distinct ${editions.language})`,
+      })
+      .from(series)
+      .innerJoin(chapters, eq(chapters.seriesId, series.id))
+      .innerJoin(editions, eq(editions.chapterId, chapters.id))
+      .groupBy(series.id),
+    viewer
+      ? db
+          .select({ seriesId: readings.seriesId, number: chapters.number, readAt: readings.readAt })
+          .from(readings)
+          .innerJoin(chapters, eq(readings.chapterId, chapters.id))
+          .where(eq(readings.userId, viewer.id))
+      : [],
+  ]);
+  const last = new Map(read.map(({ seriesId, ...reading }) => [seriesId, reading]));
+  return rows.map((row) => ({
+    ...row,
+    firstChapter: Number(row.firstChapter),
+    last: last.get(row.id) ?? null,
+  }));
 }

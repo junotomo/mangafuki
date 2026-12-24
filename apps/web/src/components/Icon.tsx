@@ -1,5 +1,7 @@
 const paths = {
   home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+  library: 'M5 4h4v16H5zM11 4h4v16h-4zM17.5 5l3 14.5',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5',
   user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 20c1-4 4-5.5 8-5.5s7 1.5 8 5.5',
   plus: 'M12 5v14M5 12h14',
   close: 'M6 6l12 12M18 6L6 18',

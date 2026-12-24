@@ -11,10 +11,22 @@ import { authClient } from './client';
 function SignInLink() {
   const t = useTranslations('Auth');
   const pathname = usePathname();
+  const router = useRouter();
   const query = pathname === '/' ? undefined : { voltar: pathname };
   return (
     <Button asChild variant="primary">
-      <Link href={{ pathname: '/entrar', query }}>{t('signIn')}</Link>
+      <Link
+        href={{ pathname: '/entrar', query }}
+        onClick={(event) => {
+          const { search } = window.location;
+          if (!search || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          // Os filtros da biblioteca ficam no endereço e precisam voltar também.
+          event.preventDefault();
+          router.push({ pathname: '/entrar', query: { voltar: pathname + search } });
+        }}
+      >
+        {t('signIn')}
+      </Link>
     </Button>
   );
 }
