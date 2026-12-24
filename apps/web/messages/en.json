@@ -85,7 +85,9 @@
     "newPasswordText": "You will sign in again on all your devices.",
     "savePassword": "Save password",
     "askAgain": "Request another link",
-    "passwordChanged": "Password changed. Sign in with the new one."
+    "passwordChanged": "Password changed. Sign in with the new one.",
+    "skip": "Continue without an account",
+    "register": "Sign up"
   },
   "Mail": {
     "resetSubject": "Create a new MangaFuki password",

@@ -27,7 +27,8 @@ test('cria a conta, sai e entra de novo na página de origem', async ({ page, co
   await page.getByRole('link', { name: 'Sua conta, Bia' }).click();
   const oldCookies = await context.cookies();
   await page.getByRole('button', { name: 'Sair' }).click();
-  await expect(page).toHaveURL('/pt-BR/entrar');
+  await expect(page).toHaveURL('/pt-BR');
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Entrar' })).toBeVisible();
 
   // A sessão antiga também deixa de valer no servidor.
   await context.addCookies(oldCookies);
@@ -38,6 +39,17 @@ test('cria a conta, sai e entra de novo na página de origem', async ({ page, co
   await signIn(page, email, password);
   await expect(page).toHaveURL('/pt-BR/conta');
   await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible();
+});
+
+test('o visitante começa no Início e pode desistir de entrar', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL('/pt-BR');
+  await page.goto('/pt-BR/biblioteca?ordem=titulo');
+  await page.getByRole('banner').getByRole('link', { name: 'Entrar' }).click();
+  await page.getByRole('link', { name: 'Cadastre-se' }).click();
+  await expect(page).toHaveURL(/criar-conta/);
+  await page.getByRole('link', { name: 'Continuar sem conta' }).click();
+  await expect(page).toHaveURL('/pt-BR/biblioteca?ordem=titulo');
 });
 
 test('senha errada e e-mail desconhecido mostram a mesma mensagem', async ({ page }) => {

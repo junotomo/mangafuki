@@ -315,7 +315,8 @@ test('voltar no navegador mostra a leitura nova, e sair esconde o histórico', a
 
   await page.getByRole('link', { name: 'Sua conta, Bia' }).click();
   await page.getByRole('button', { name: 'Sair' }).click();
-  await expect(page).toHaveURL(/entrar/);
+  await expect(page).toHaveURL('/pt-BR');
+  await expect(page.getByRole('heading', { name: 'Últimos visitados' })).toHaveCount(0);
   await page.goBack();
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Últimas atualizações' })).toBeVisible();

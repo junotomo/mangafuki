@@ -85,7 +85,9 @@
     "newPasswordText": "Tendrás que entrar de nuevo en todos tus dispositivos.",
     "savePassword": "Guardar contraseña",
     "askAgain": "Pedir otro enlace",
-    "passwordChanged": "Contraseña cambiada. Entra con la nueva."
+    "passwordChanged": "Contraseña cambiada. Entra con la nueva.",
+    "skip": "Continuar sin cuenta",
+    "register": "Regístrate"
   },
   "Mail": {
     "resetSubject": "Crea una nueva contraseña en MangaFuki",

@@ -3,7 +3,7 @@
 import { Button } from 'mangafuki-ds';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { type ComponentProps, useState } from 'react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { AuthForm } from './AuthForm';
 import styles from './auth.module.css';
@@ -35,10 +35,20 @@ function GoogleButton() {
 }
 
 /** Mantém o caminho de volta ao trocar entre Entrar e Criar conta. */
-function OtherDoor({ href, label }: { href: '/entrar' | '/criar-conta'; label: string }) {
+function OtherDoor({ href, ...props }: { href: '/entrar' | '/criar-conta' } & ComponentProps<'a'>) {
   const returnPath = useReturnPath();
   const query = returnPath === '/' ? undefined : { voltar: returnPath };
-  return <Link href={{ pathname: href, query }}>{label}</Link>;
+  return <Link {...props} href={{ pathname: href, query }} />;
+}
+
+/** A conta é opcional: leva de volta para a página de onde a pessoa veio. */
+function SkipLink() {
+  const t = useTranslations('Auth');
+  return (
+    <p className={styles.other}>
+      <Link href={useReturnPath()}>{t('skip')}</Link>
+    </p>
+  );
 }
 
 export function SignInForm({ google }: { google: boolean }) {
@@ -68,9 +78,11 @@ export function SignInForm({ google }: { google: boolean }) {
         </Link>
       </AuthForm>
       {google && <GoogleButton />}
-      <p className={styles.other}>
-        {t('noAccount')} <OtherDoor href="/criar-conta" label={t('signUp')} />
-      </p>
+      <p className={styles.other}>{t('noAccount')}</p>
+      <Button asChild>
+        <OtherDoor href="/criar-conta">{t('register')}</OtherDoor>
+      </Button>
+      <SkipLink />
     </>
   );
 }
@@ -92,8 +104,9 @@ export function SignUpForm({ google }: { google: boolean }) {
       />
       {google && <GoogleButton />}
       <p className={styles.other}>
-        {t('hasAccount')} <OtherDoor href="/entrar" label={t('signIn')} />
+        {t('hasAccount')} <OtherDoor href="/entrar">{t('signIn')}</OtherDoor>
       </p>
+      <SkipLink />
     </>
   );
 }

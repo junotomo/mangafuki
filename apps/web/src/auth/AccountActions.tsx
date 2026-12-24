@@ -86,7 +86,8 @@ export function AccountDoor() {
       onClick={async () => {
         const { error } = await authClient.signOut();
         if (error) return;
-        router.push('/entrar');
+        // Ler não pede conta, então quem sai continua no site.
+        router.push('/');
         // O botão de voltar não pode mostrar as páginas de quem saiu.
         router.refresh();
       }}
