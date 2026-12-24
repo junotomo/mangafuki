@@ -121,6 +121,8 @@ export const series = pgTable('series', {
   description: text('description'),
   authors: text('authors'),
   genres: text('genres').array().$type<Genre[]>().notNull().default([]),
+  /** Obra de onde vieram os dados. O MangaDex pede crédito. */
+  mangadexId: uuid('mangadex_id'),
   coverKey: text('cover_key').notNull(),
   coverType: text('cover_type').notNull(),
   createdAt: createdAt(),

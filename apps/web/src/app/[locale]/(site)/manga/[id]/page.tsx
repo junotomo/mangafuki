@@ -9,6 +9,7 @@ import { canManage, getViewer } from '@/catalog/access';
 import styles from '@/catalog/catalog.module.css';
 import { allLanguages, Languages } from '@/catalog/Languages';
 import { findSeries } from '@/catalog/queries';
+import { isGenre } from '@/catalog/rules';
 import { SeriesComments } from '@/comments/SeriesComments';
 import { FavoriteButton } from '@/favorites/FavoriteButton';
 import { isFavorite } from '@/favorites/server';
@@ -35,6 +36,8 @@ export default async function SeriesPage({ params }: PageProps<'/[locale]/manga/
   const { series, viewer } = await load(id);
   const t = await getTranslations('Series');
   const genreName = await getTranslations('Genres');
+  // A lista de gêneros pode mudar, e um nome antigo não teria texto.
+  const genres = series.genres.filter(isGenre).map((genre) => genreName(genre));
   const nav = await getTranslations('Nav');
   const format = await getFormatter();
   const now = new Date();
@@ -54,7 +57,7 @@ export default async function SeriesPage({ params }: PageProps<'/[locale]/manga/
             )}
           </div>
           {series.description && <p className={styles.description}>{series.description}</p>}
-          {(series.authors || series.genres.length > 0) && (
+          {(series.authors || genres.length > 0) && (
             <dl className={styles.facts}>
               {series.authors && (
                 <div>
@@ -62,13 +65,23 @@ export default async function SeriesPage({ params }: PageProps<'/[locale]/manga/
                   <dd>{series.authors}</dd>
                 </div>
               )}
-              {series.genres.length > 0 && (
+              {genres.length > 0 && (
                 <div>
                   <dt>{t('genres')}</dt>
-                  <dd>{series.genres.map((genre) => genreName(genre)).join(', ')}</dd>
+                  <dd>{genres.join(', ')}</dd>
                 </div>
               )}
             </dl>
+          )}
+          {series.mangadexId && (
+            <a
+              className={styles.source}
+              href={`https://mangadex.org/title/${series.mangadexId}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t('mangadex')}
+            </a>
           )}
           <Languages languages={allLanguages(series.chapters)} />
           <p className={styles.muted}>{t('chapterCount', { count: series.chapters.length })}</p>

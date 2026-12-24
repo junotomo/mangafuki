@@ -8,26 +8,33 @@ export const isPageLanguage = (value: unknown): value is PageLanguage =>
 export const chapterState = (languages: readonly PageLanguage[]) =>
   languages.includes('en') ? 'translated' : 'raw';
 
-/** Gêneros de um mangá, com os nomes do MyAnimeList. Os cinco últimos dizem o público. */
+/** Gêneros de um mangá, com os nomes do MangaDex. Os quatro últimos dizem o público. */
 export const genres = [
   'action',
   'adventure',
-  'avant-garde',
   'boys-love',
   'comedy',
+  'crime',
   'drama',
   'fantasy',
   'girls-love',
-  'gourmet',
+  'historical',
   'horror',
+  'isekai',
+  'magical-girls',
+  'mecha',
+  'medical',
   'mystery',
+  'philosophical',
+  'psychological',
   'romance',
   'sci-fi',
   'slice-of-life',
   'sports',
-  'supernatural',
-  'suspense',
-  'kids',
+  'superhero',
+  'thriller',
+  'tragedy',
+  'wuxia',
   'shounen',
   'shoujo',
   'seinen',
@@ -55,6 +62,7 @@ export const uploadProblems = [
   'noImages',
   'tooManyPages',
   'badImage',
+  'noCover',
   'exists',
 ] as const;
 export type UploadProblem = (typeof uploadProblems)[number];

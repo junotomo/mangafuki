@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 const port = 3100;
-const jikanPort = 3101;
+const mangadexPort = 3101;
 export const databaseUrl =
   process.env.TEST_DATABASE_URL ?? 'postgres://mangafuki:mangafuki@localhost:5432/mangafuki_test';
 export const outbox = `${import.meta.dirname}/test-results/emails.jsonl`;
@@ -24,8 +24,8 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `node e2e/jikan.ts ${jikanPort}`,
-      port: jikanPort,
+      command: `node e2e/mangadex.ts ${mangadexPort}`,
+      port: mangadexPort,
       reuseExistingServer: !process.env.CI,
     },
     {
@@ -36,7 +36,8 @@ export default defineConfig({
         BETTER_AUTH_SECRET: 'segredo-so-para-os-testes-0000000',
         MAIL_OUTBOX: outbox,
         STORAGE_DIR: `${import.meta.dirname}/test-results/storage`,
-        JIKAN_URL: `http://localhost:${jikanPort}`,
+        MANGADEX_URL: `http://localhost:${mangadexPort}`,
+        MANGADEX_COVERS_URL: `http://localhost:${mangadexPort}/covers`,
       },
       url: `http://localhost:${port}/pt-BR`,
       reuseExistingServer: !process.env.CI,

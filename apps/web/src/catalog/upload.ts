@@ -24,6 +24,7 @@ export interface NewSeries {
   description: string | null;
   authors: string | null;
   genres: Genre[];
+  mangadexId: string | null;
   cover: Buffer;
 }
 

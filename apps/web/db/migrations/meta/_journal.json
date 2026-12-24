@@ -78,6 +78,13 @@
       "when": 1798136426292,
       "tag": "0010_autores_e_generos",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798136975712,
+      "tag": "0011_obra_no_mangadex",
+      "breakpoints": true
     }
   ]
 }

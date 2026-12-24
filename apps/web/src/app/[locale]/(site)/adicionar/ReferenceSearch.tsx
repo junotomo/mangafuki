@@ -16,37 +16,53 @@ async function search(text: string): Promise<Result> {
   return found ?? 'unavailable';
 }
 
-/** Busca um mangá na Jikan. O formulário continua funcionando sem ela. */
-export function ReferenceSearch({ onUse }: { onUse: (reference: Reference) => void }) {
+/** Busca um mangá no MangaDex. O formulário continua funcionando sem ela. */
+export function ReferenceSearch({
+  onChoose,
+  onDiscard,
+}: {
+  onChoose: (reference: Reference) => void;
+  onDiscard: () => void;
+}) {
   const t = useTranslations('Upload');
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result>();
   const [used, setUsed] = useState<Reference>();
+  const [discarded, setDiscarded] = useState(false);
   const status = useRef<HTMLParagraphElement>(null);
 
   async function run() {
     if (busy || !text.trim()) return;
     setBusy(true);
-    setUsed(undefined);
     setResult(await search(text.trim()));
     setBusy(false);
   }
 
   function choose(reference: Reference) {
-    onUse(reference);
+    onChoose(reference);
     setUsed(reference);
+    setDiscarded(false);
     setResult(undefined);
     // O botão usado some com a lista.
     status.current?.focus();
   }
 
+  function discard() {
+    onDiscard();
+    setUsed(undefined);
+    setResult(undefined);
+    setDiscarded(true);
+    status.current?.focus();
+  }
+
   function message() {
     if (busy) return t('searching');
-    if (used) return t('filled', { title: used.title });
     if (result === 'forbidden') return t('problem.forbidden');
     if (result === 'unavailable') return t('unavailable');
-    return result && t('found', { count: result.length });
+    if (result) return t('found', { count: result.length });
+    if (discarded) return t('discarded');
+    return used && t('filled', { title: used.title });
   }
 
   return (
@@ -70,10 +86,10 @@ export function ReferenceSearch({ onUse }: { onUse: (reference: Reference) => vo
       <p className={styles.muted} role="status" tabIndex={-1} ref={status}>
         {message()}
       </p>
-      {used?.url && (
-        <a className={styles.source} href={used.url} target="_blank" rel="noreferrer">
-          {t('synopsis')}
-        </a>
+      {used && (
+        <Button size="sm" onClick={discard}>
+          {t('discard')}
+        </Button>
       )}
       {Array.isArray(result) && result.length > 0 && !busy && (
         <ul className={styles.results}>

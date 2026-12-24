@@ -1,46 +1,64 @@
-import { type Genre, isGenre, TITLE_MAX } from './rules';
+import { DESCRIPTION_MAX, type Genre, isGenre, TITLE_MAX } from './rules';
 
-/** Dados de um mangá encontrado na Jikan, para preencher o formulário. */
+/** Dados de um mangá encontrado no MangaDex, para preencher o formulário. */
 export interface Reference {
-  id: number;
+  id: string;
   title: string;
   originalTitle: string;
   authors: string;
+  description: string;
   genres: Genre[];
   year: number | null;
-  /** Página da obra no MyAnimeList. */
-  url: string | null;
+  /** Nome do arquivo da capa no MangaDex. */
+  coverFile: string | null;
 }
 
 type Json = Record<string, unknown>;
-const list = (value: unknown): Json[] =>
-  Array.isArray(value) ? value.filter((item) => typeof item === 'object' && item !== null) : [];
-const text = (value: unknown) => (typeof value === 'string' ? value.trim().slice(0, TITLE_MAX) : '');
+const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null;
+const object = (value: unknown): Json => (isObject(value) ? value : {});
+const list = (value: unknown): Json[] => (Array.isArray(value) ? value.filter(isObject) : []);
+const text = (value: unknown, max = TITLE_MAX) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 
-/** O MyAnimeList escreve "Sobrenome, Nome". */
-const personName = (name: string) => name.split(',').map((part) => part.trim()).reverse().join(' ').trim();
+const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
+export const isReferenceId = (value: unknown): value is string => typeof value === 'string' && UUID.test(value);
+/** O nome entra em um endereço, então não pode ter barras. */
+export const isCoverFile = (value: unknown): value is string =>
+  typeof value === 'string' && /^[\w-]{1,100}\.(jpe?g|png|webp|gif)$/i.test(value);
 
-/** Lê a resposta da busca da Jikan. Devolve `null` se ela não tiver o formato esperado. */
+/** Tira a formatação da sinopse e os links que vêm depois de uma linha. */
+const plain = (markdown: string) =>
+  (markdown.split(/\n[ \t]*(?:-{3,}|\*{3,}|_{3,})[ \t]*(?:\r?\n|$)/)[0] ?? '')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\*{2,}|_{2,}/g, '');
+
+/** Lê a resposta da busca do MangaDex. Devolve `null` se ela não tiver o formato esperado. */
 export function readReferences(body: unknown): Reference[] | null {
-  const data = (body as { data?: unknown } | null)?.data;
+  const data = object(body).data;
   if (!Array.isArray(data)) return null;
-  return list(data).flatMap((work) => {
-    const titleOf = (type: string) => text(list(work.titles).find((title) => title.type === type)?.title);
-    const title = titleOf('English') || titleOf('Default');
-    // A busca também traz romances, que não têm páginas de mangá.
-    if (!Number.isInteger(work.mal_id) || !title || /novel/i.test(text(work.type))) return [];
-    const from = text((work.published as Json | null | undefined)?.from);
-    const url = text(work.url);
+  return list(data).flatMap(({ id, attributes, relationships }) => {
+    const work = object(attributes);
+    const names = object(work.title);
+    const title = text(names.en) || text(Object.values(names)[0]);
+    if (!isReferenceId(id) || !title) return [];
+    const related = (type: string) =>
+      list(relationships)
+        .filter((other) => other.type === type)
+        .map((other) => object(other.attributes));
+    const people = [...related('author'), ...related('artist')].map(({ name }) => text(name)).filter(Boolean);
+    const tags = list(work.tags).map((tag) => text(object(object(tag.attributes).name).en));
+    const descriptions = object(work.description);
+    const coverFile = related('cover_art')[0]?.fileName;
     return {
-      id: work.mal_id as number,
+      id,
       title,
-      originalTitle: titleOf('Japanese'),
-      authors: text(list(work.authors).map(({ name }) => personName(text(name))).filter(Boolean).join(', ')),
-      genres: [...list(work.genres), ...list(work.demographics)]
-        .map(({ name }) => text(name).toLowerCase().replaceAll(' ', '-'))
+      originalTitle: text(list(work.altTitles).find(({ ja }) => ja)?.ja),
+      authors: text([...new Set(people)].join(', ')),
+      description: text(plain(text(descriptions['pt-br'], 10_000) || text(descriptions.en, 10_000)), DESCRIPTION_MAX),
+      genres: [...new Set([...tags, text(work.publicationDemographic)])]
+        .map((name) => name.toLowerCase().replaceAll("'", '').replaceAll(' ', '-'))
         .filter(isGenre),
-      year: Number(/^\d{4}/.exec(from)?.[0]) || null,
-      url: url.startsWith('https://myanimelist.net/') ? url : null,
+      year: typeof work.year === 'number' ? work.year : null,
+      coverFile: isCoverFile(coverFile) ? coverFile : null,
     };
   });
 }

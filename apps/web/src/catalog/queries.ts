@@ -71,6 +71,7 @@ export interface SeriesSummary {
   description: string | null;
   authors: string | null;
   genres: Genre[];
+  mangadexId: string | null;
   /** Do mais novo para o mais antigo. */
   chapters: ChapterSummary[];
 }
@@ -82,6 +83,7 @@ const summary = {
   description: series.description,
   authors: series.authors,
   genres: series.genres,
+  mangadexId: series.mangadexId,
 };
 
 async function withChapters(found: Omit<SeriesSummary, 'chapters'>[]): Promise<SeriesSummary[]> {

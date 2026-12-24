@@ -1,5 +1,7 @@
 import { UploadError } from '@/catalog/archive';
 import { asAdmin } from '@/catalog/http';
+import { fetchCover } from '@/catalog/mangadex';
+import { isCoverFile, isReferenceId } from '@/catalog/references';
 import { COVER_MAX_BYTES, DESCRIPTION_MAX, isGenre, TITLE_MAX } from '@/catalog/rules';
 import { createSeries } from '@/catalog/upload';
 
@@ -12,30 +14,42 @@ export async function POST(request: Request) {
     const form = await request.formData().catch(() => {
       throw new UploadError('badRequest');
     });
-    const text = (name: string) => String(form.get(name) ?? '').trim() || null;
+    // O navegador envia cada quebra de linha como dois caracteres, o que mudaria o tamanho do texto.
+    const text = (name: string) =>
+      String(form.get(name) ?? '').replaceAll('\r\n', '\n').trim() || null;
     const title = text('title');
     const originalTitle = text('originalTitle');
     const description = text('description');
     const authors = text('authors');
     const genres = [...new Set(form.getAll('genres'))];
-    const cover = form.get('cover');
+    const mangadexId = text('mangadexId');
+    const foundCover = text('mangadexCover');
+    // Sem arquivo escolhido, o navegador manda um arquivo vazio.
+    const file = form.get('cover');
+    const chosen = file instanceof File && file.size > 0 ? file : null;
     if (form.get('rights') !== 'yes') throw new UploadError('noRights');
     if (
       !title ||
       Math.max(title.length, originalTitle?.length ?? 0, authors?.length ?? 0) > TITLE_MAX ||
       (description?.length ?? 0) > DESCRIPTION_MAX ||
       !genres.every(isGenre) ||
-      !(cover instanceof File)
+      (mangadexId !== null && !isReferenceId(mangadexId)) ||
+      (!chosen && !(mangadexId && isCoverFile(foundCover)))
     ) {
       throw new UploadError('badRequest');
     }
+    const cover = chosen
+      ? Buffer.from(await chosen.arrayBuffer())
+      : await fetchCover(String(mangadexId), String(foundCover));
+    if (!cover) throw new UploadError('noCover');
     return createSeries({
       title,
       originalTitle,
       description,
       authors,
       genres,
-      cover: Buffer.from(await cover.arrayBuffer()),
+      mangadexId,
+      cover,
     });
   });
 }
