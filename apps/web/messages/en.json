@@ -263,5 +263,17 @@
     "none": "No notifications yet.",
     "about": "You get notifications for the manga in your favorites.",
     "failed": "Something went wrong. Try again."
+  },
+  "Remove": {
+    "series": "Delete manga",
+    "seriesQuestion": "Delete {title}?",
+    "seriesExplanation": "The chapters, pages, cover, comments and favorites of this manga will be deleted for everyone. This can’t be undone.",
+    "chapter": "Delete chapter {number, number, ::group-off}",
+    "chapterQuestion": "Delete chapter {number, number, ::group-off}?",
+    "chapterExplanation": "The pages in every language and the comments on this chapter will be deleted for everyone. This can’t be undone.",
+    "cancel": "Cancel",
+    "confirm": "Delete",
+    "forbidden": "Only the administrator can delete. Sign in again.",
+    "failed": "Something went wrong. Try again."
   }
 }

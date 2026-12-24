@@ -263,5 +263,17 @@
     "none": "Todavía no hay avisos.",
     "about": "Recibes avisos de los mangas que agregaste a favoritos.",
     "failed": "Algo salió mal. Inténtalo de nuevo."
+  },
+  "Remove": {
+    "series": "Eliminar manga",
+    "seriesQuestion": "¿Eliminar {title}?",
+    "seriesExplanation": "Los capítulos, las páginas, la portada, los comentarios y los favoritos de este manga se borrarán para todos. No se puede deshacer.",
+    "chapter": "Eliminar el capítulo {number, number, ::group-off}",
+    "chapterQuestion": "¿Eliminar el capítulo {number, number, ::group-off}?",
+    "chapterExplanation": "Las páginas en todos los idiomas y los comentarios de este capítulo se borrarán para todos. No se puede deshacer.",
+    "cancel": "Cancelar",
+    "confirm": "Eliminar",
+    "forbidden": "Solo el administrador puede eliminar. Entra de nuevo en tu cuenta.",
+    "failed": "Algo salió mal. Inténtalo de nuevo."
   }
 }

@@ -263,5 +263,17 @@
     "none": "Nenhum aviso ainda.",
     "about": "Você recebe avisos dos mangás que favoritou.",
     "failed": "Não deu certo. Tente de novo."
+  },
+  "Remove": {
+    "series": "Excluir mangá",
+    "seriesQuestion": "Excluir {title}?",
+    "seriesExplanation": "Os capítulos, as páginas, a capa, os comentários e os favoritos deste mangá serão apagados para todos. Não dá para desfazer.",
+    "chapter": "Excluir o capítulo {number, number, ::group-off}",
+    "chapterQuestion": "Excluir o capítulo {number, number, ::group-off}?",
+    "chapterExplanation": "As páginas em todos os idiomas e os comentários deste capítulo serão apagados para todos. Não dá para desfazer.",
+    "cancel": "Cancelar",
+    "confirm": "Excluir",
+    "forbidden": "Só o administrador pode excluir. Entre de novo na sua conta.",
+    "failed": "Não deu certo. Tente de novo."
   }
 }

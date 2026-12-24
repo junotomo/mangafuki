@@ -16,6 +16,7 @@ import { Link } from '@/i18n/navigation';
 import { ChapterLink } from '@/reading/ChapterLink';
 import { lastRead } from '@/reading/server';
 import { ChapterList } from './ChapterList';
+import { RemoveSeries } from './RemoveSeries';
 
 const load = cache(async (id: string) => {
   const viewer = await getViewer(await headers());
@@ -69,16 +70,20 @@ export default async function SeriesPage({ params }: PageProps<'/[locale]/manga/
       <div className={styles.columns}>
         <section className={styles.chapters} aria-labelledby="capitulos">
           <div className={styles.bar}>
-            <h2 id="capitulos">{t('chapters')}</h2>
+            <h2 id="capitulos" tabIndex={-1}>{t('chapters')}</h2>
             {canManage(viewer) && (
-              <Button asChild size="sm">
-                <Link href={{ pathname: '/adicionar', query: { manga: id } }}>{nav('addChapters')}</Link>
-              </Button>
+              <div className={styles.actions}>
+                <Button asChild size="sm">
+                  <Link href={{ pathname: '/adicionar', query: { manga: id } }}>{nav('addChapters')}</Link>
+                </Button>
+                <RemoveSeries id={id} title={series.title} />
+              </div>
             )}
           </div>
           {series.chapters.length > 0 && (
             <ChapterList
               seriesId={id}
+              canManage={canManage(viewer)}
               chapters={series.chapters.map(({ createdAt, pageCount, ...chapter }) => ({
                 ...chapter,
                 // O servidor escreve a data relativa, para a tela não mudar ao carregar.

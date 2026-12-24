@@ -15,7 +15,8 @@ import { putFile, removeFiles } from '@/storage';
 import { checkImage, readPages, UploadError } from './archive';
 import { ARCHIVE_MAX_BYTES, chapterState, numberFromFileName, type PageLanguage } from './rules';
 
-const editionFolder = (id: string) => `editions/${id}`;
+/** Pasta com as páginas de um capítulo em um idioma. */
+export const editionFolder = (id: string) => `editions/${id}`;
 
 export interface NewSeries {
   title: string;
@@ -99,6 +100,13 @@ export async function addChapter(chapter: NewChapter, body: ReadableStream<Uint8
     }
 
     saved = await db.transaction(async (tx) => {
+      // O mangá pode ter sido excluído durante o envio. A exclusão trava as linhas nesta mesma ordem.
+      const [alive] = await tx
+        .select({ id: series.id })
+        .from(series)
+        .where(eq(series.id, seriesId))
+        .for('no key update');
+      if (!alive) throw new UploadError('noSeries');
       const [row] = await tx
         .insert(chapters)
         .values({ id: uuidv7(), seriesId, number, title })

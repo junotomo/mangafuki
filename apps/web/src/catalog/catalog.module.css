@@ -176,6 +176,10 @@
   gap: var(--mf-space-8);
 }
 
+.chapters h2:focus {
+  outline: none;
+}
+
 .bar {
   display: flex;
   flex-wrap: wrap;
@@ -194,12 +198,23 @@
   list-style: none;
 }
 
+.rows li {
+  display: flex;
+  align-items: center;
+}
+
+.rows li > button {
+  margin-inline-end: var(--mf-space-3);
+}
+
 .rows li + li {
   border-block-start: 1px solid var(--mf-border);
 }
 
 .row {
   display: flex;
+  flex: 1;
+  min-width: 0;
   align-items: center;
   justify-content: space-between;
   gap: var(--mf-space-4);

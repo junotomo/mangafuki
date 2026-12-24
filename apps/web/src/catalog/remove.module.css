@@ -1,0 +1,45 @@
+.compact {
+  flex: none;
+  width: 2rem;
+  padding: 0;
+}
+
+.dialog {
+  width: min(28rem, calc(100vw - 2rem));
+  padding: var(--mf-space-6);
+  border: 1px solid var(--mf-border-control);
+  border-radius: var(--mf-radius-md);
+  background: var(--mf-surface);
+  color: var(--mf-text);
+  overflow-wrap: anywhere;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.dialog h2 {
+  margin: 0;
+  font: var(--mf-text-heading);
+}
+
+.dialog p {
+  margin-block: var(--mf-space-3) 0;
+}
+
+.dialog .problem {
+  color: var(--mf-danger);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--mf-space-3);
+  margin-block-start: var(--mf-space-6);
+}
+
+.actions .danger {
+  border-color: var(--mf-danger);
+  color: var(--mf-danger);
+}

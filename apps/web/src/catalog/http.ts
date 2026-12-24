@@ -15,16 +15,31 @@ const statuses: Partial<Record<UploadProblem, number>> = {
 };
 
 /** Roda uma ação só do administrador e traduz os envios recusados em respostas. */
-export async function asAdmin(request: Request, action: (adminId: string) => Promise<unknown>) {
+export async function asAdmin(
+  request: Request,
+  action: (adminId: string) => Promise<unknown>,
+  status = 201,
+) {
   const viewer = await getViewer(request.headers);
   if (!canManage(viewer)) return refused('forbidden', viewer ? 403 : 401);
   try {
-    return Response.json(await action(viewer.id), { status: 201 });
+    return Response.json(await action(viewer.id), { status });
   } catch (error) {
     if (!(error instanceof UploadError)) throw error;
     return refused(error.problem, statuses[error.problem] ?? 400);
   }
 }
+
+/** Exclui, se quem pede é o administrador. */
+export const removeAsAdmin = (request: Request, remove: () => Promise<boolean>) =>
+  asAdmin(
+    request,
+    async () => {
+      if (!(await remove())) throw new UploadError('noSeries');
+      return null;
+    },
+    200,
+  );
 
 type FindFile = (id: string, viewer: Viewer) => Promise<{ key: string; contentType: string } | null>;
 

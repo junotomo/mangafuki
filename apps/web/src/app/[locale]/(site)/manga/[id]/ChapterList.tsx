@@ -4,8 +4,10 @@ import { Button, SegmentedControl } from 'mangafuki-ds';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import styles from '@/catalog/catalog.module.css';
+import { RemoveButton } from '@/catalog/RemoveButton';
 import { chapterState, type PageLanguage } from '@/catalog/rules';
 import { Icon } from '@/components/Icon';
+import { useRouter } from '@/i18n/navigation';
 import { ChapterLink } from '@/reading/ChapterLink';
 
 interface Chapter {
@@ -15,9 +17,17 @@ interface Chapter {
   info: string;
 }
 
+interface Props {
+  seriesId: string;
+  chapters: Chapter[];
+  canManage: boolean;
+}
+
 /** Capítulos com Raw ou Translated. Chegam do mais novo para o mais antigo. */
-export function ChapterList({ seriesId, chapters }: { seriesId: string; chapters: Chapter[] }) {
+export function ChapterList({ seriesId, chapters, canManage }: Props) {
   const t = useTranslations('Series');
+  const tRemove = useTranslations('Remove');
+  const router = useRouter();
   const [filter, setFilter] = useState<'all' | 'translated' | 'raw'>('all');
   const [newest, setNewest] = useState(true);
   const inState = (state: 'translated' | 'raw') =>
@@ -58,6 +68,20 @@ export function ChapterList({ seriesId, chapters }: { seriesId: string; chapters
                   {isTranslated ? 'Translated' : 'Raw'}
                 </span>
               </ChapterLink>
+              {canManage && (
+                <RemoveButton
+                  compact
+                  label={tRemove('chapter', { number })}
+                  question={tRemove('chapterQuestion', { number })}
+                  explanation={tRemove('chapterExplanation')}
+                  path={`/api/mangas/${seriesId}/capitulos/${number}`}
+                  onRemoved={() => {
+                    // A linha some, então o foco vai para o título da lista.
+                    document.getElementById('capitulos')?.focus();
+                    router.refresh();
+                  }}
+                />
+              )}
             </li>
           );
         })}
