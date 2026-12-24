@@ -1,0 +1,38 @@
+{
+  "Site": {
+    "description": "Lee manga y sigue los capítulos nuevos.",
+    "skip": "Saltar al contenido"
+  },
+  "Nav": {
+    "label": "Principal",
+    "home": "Inicio",
+    "account": "Cuenta",
+    "locale": "Idioma del sitio",
+    "theme": "Cambiar entre tema claro y oscuro"
+  },
+  "Home": {
+    "title": "Inicio",
+    "empty": "Todavía no hay mangas aquí."
+  },
+  "Account": {
+    "title": "Cuenta",
+    "appearance": "Apariencia",
+    "theme": "Tema",
+    "dark": "Oscuro",
+    "light": "Claro",
+    "auto": "Cambiar de tema según la hora",
+    "lightFrom": "Claro desde las",
+    "darkFrom": "Oscuro desde las",
+    "sameTime": "Elige dos horas diferentes.",
+    "missingTime": "Indica una hora.",
+    "manual": "El tema solo cambia cuando tú lo cambias.",
+    "scheduled": "El tema no cambia en medio de un capítulo.",
+    "until": "Tu elección vale hasta las {time}. Después, el horario vuelve a aplicarse.",
+    "device": "Estas opciones se guardan en este navegador."
+  },
+  "NotFound": {
+    "title": "Página no encontrada",
+    "text": "Es posible que la dirección haya cambiado o sea incorrecta.",
+    "home": "Ir al Inicio"
+  }
+}

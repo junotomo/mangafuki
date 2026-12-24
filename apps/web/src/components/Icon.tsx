@@ -1,0 +1,41 @@
+const paths = {
+  home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+  user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 20c1-4 4-5.5 8-5.5s7 1.5 8 5.5',
+  theme: 'M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18',
+};
+
+/** Ícone decorativo. O nome da ação fica no texto ou no `aria-label` de quem usa. */
+export function Icon({ name }: { name: keyof typeof paths }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={paths[name]} />
+    </svg>
+  );
+}
+
+export function Logo() {
+  return (
+    <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+      <path
+        d="M16 3c8 0 13 4.6 13 11s-5 11-13 11c-1.5 0-3-.2-4.3-.5L5 29l1.5-6.5C4.3 20.5 3 17.5 3 14 3 7.6 8 3 16 3z"
+        fill="#a4dded"
+      />
+      <path
+        d="M20 8.5v11M15 8.5v8M10 8.5v5"
+        stroke="#0e1518"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}

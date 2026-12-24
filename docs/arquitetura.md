@@ -204,10 +204,11 @@ erDiagram
 
 ### Ordem sugerida de construção
 
-1. **Prova da tradução:** um script processa 20 páginas de teste, em inglês e português, e mede qualidade, tempo e custo. É o maior risco, por isso vem antes do site.
-2. **Envio e leitor:** biblioteca privada, fila, leitura e interface nos três idiomas desde a primeira tela.
-3. **Edição:** correção de falas e glossário.
-4. **Operação:** limites de gasto, exportação e publicação.
+1. **Base e contas:** interface nos três idiomas, tema claro e escuro, conta e preferências.
+2. **Envio e leitor:** capítulos em japonês ou inglês, biblioteca, busca e leitura.
+3. **Comunidade:** comentários, favoritos e avisos de capítulo novo.
+4. **Tradução (pausada):** um script processa 20 páginas de teste, em inglês e português, e mede qualidade, tempo e custo. Depois vêm a fila, a correção de falas e o glossário.
+5. **Operação:** limites de gasto, exportação e publicação.
 
 ## Decisões adiadas
 
@@ -217,7 +218,7 @@ erDiagram
 | GPU sob demanda ou CPU | depois de medir o tempo por página |
 | Provedor de hospedagem | antes da etapa 2, com o orçamento definido |
 | Tradução para espanhol e outros idiomas | depois que inglês e português passarem no teste de qualidade |
-| Tratamento de efeitos sonoros | na etapa 3; a v1 pode só mostrar uma legenda |
+| Tratamento de efeitos sonoros | na etapa 4; a v1 pode só mostrar uma legenda |
 | Cobrança | quando houver decisão sobre o modelo de negócio |
 
 ## Questões em aberto

@@ -1,0 +1,38 @@
+{
+  "Site": {
+    "description": "Read manga and keep up with new chapters.",
+    "skip": "Skip to content"
+  },
+  "Nav": {
+    "label": "Main",
+    "home": "Home",
+    "account": "Account",
+    "locale": "Site language",
+    "theme": "Switch between light and dark theme"
+  },
+  "Home": {
+    "title": "Home",
+    "empty": "There is no manga here yet."
+  },
+  "Account": {
+    "title": "Account",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "dark": "Dark",
+    "light": "Light",
+    "auto": "Change theme by time of day",
+    "lightFrom": "Light from",
+    "darkFrom": "Dark from",
+    "sameTime": "Choose two different times.",
+    "missingTime": "Enter a time.",
+    "manual": "The theme only changes when you switch it.",
+    "scheduled": "The theme does not change in the middle of a chapter.",
+    "until": "Your choice lasts until {time}. After that, the schedule applies again.",
+    "device": "These choices are saved in this browser."
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "text": "The address may have changed or be wrong.",
+    "home": "Go to Home"
+  }
+}

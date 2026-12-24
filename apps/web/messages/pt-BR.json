@@ -1,0 +1,38 @@
+{
+  "Site": {
+    "description": "Leia mangás e acompanhe os capítulos novos.",
+    "skip": "Pular para o conteúdo"
+  },
+  "Nav": {
+    "label": "Principal",
+    "home": "Início",
+    "account": "Conta",
+    "locale": "Idioma do site",
+    "theme": "Trocar tema claro ou escuro"
+  },
+  "Home": {
+    "title": "Início",
+    "empty": "Ainda não há mangás por aqui."
+  },
+  "Account": {
+    "title": "Conta",
+    "appearance": "Aparência",
+    "theme": "Tema",
+    "dark": "Escuro",
+    "light": "Claro",
+    "auto": "Trocar de tema pelo horário",
+    "lightFrom": "Claro a partir de",
+    "darkFrom": "Escuro a partir de",
+    "sameTime": "Escolha dois horários diferentes.",
+    "missingTime": "Informe um horário.",
+    "manual": "O tema só muda quando você trocar.",
+    "scheduled": "O tema não muda no meio de um capítulo.",
+    "until": "Sua escolha vale até {time}. Depois, o horário volta a valer.",
+    "device": "Estas escolhas ficam guardadas neste navegador."
+  },
+  "NotFound": {
+    "title": "Página não encontrada",
+    "text": "O endereço pode ter mudado ou estar errado.",
+    "home": "Ir para o Início"
+  }
+}
