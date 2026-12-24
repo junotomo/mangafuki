@@ -204,3 +204,42 @@ export const visits = pgTable(
     index('visits_day_series_id_idx').on(table.day, table.seriesId),
   ],
 );
+
+export const comments = pgTable(
+  'comments',
+  {
+    id: id(),
+    seriesId: uuid('series_id')
+      .notNull()
+      .references(() => series.id, { onDelete: 'cascade' }),
+    /** Vazio em um comentário sobre o mangá inteiro. */
+    chapterId: uuid('chapter_id').references(() => chapters.id, { onDelete: 'cascade' }),
+    authorId: uuid('author_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    text: text('text').notNull(),
+    spoiler: boolean('spoiler').notNull(),
+    createdAt: createdAt(),
+    /** O texto é apagado junto. A linha fica para o limite de envios não recomeçar. */
+    deletedAt: instant('deleted_at'),
+  },
+  (table) => [
+    index('comments_series_id_chapter_id_id_idx').on(table.seriesId, table.chapterId, table.id),
+    index('comments_author_id_created_at_idx').on(table.authorId, table.createdAt),
+  ],
+);
+
+/** Uma denúncia por pessoa em cada comentário. */
+export const commentReports = pgTable(
+  'comment_reports',
+  {
+    commentId: uuid('comment_id')
+      .notNull()
+      .references(() => comments.id, { onDelete: 'cascade' }),
+    reporterId: uuid('reporter_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+  },
+  (table) => [primaryKey({ columns: [table.commentId, table.reporterId] })],
+);

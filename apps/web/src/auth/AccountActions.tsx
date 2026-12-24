@@ -2,32 +2,47 @@
 
 import { Button } from 'mangafuki-ds';
 import { useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import header from '@/components/Header.module.css';
 import { Icon } from '@/components/Icon';
 import { authClient } from './client';
 
-/** Leva a Entrar e volta para a página de onde a pessoa saiu. */
-function SignInLink() {
-  const t = useTranslations('Auth');
+interface EntryLinkProps {
+  to: '/entrar' | '/criar-conta';
+  variant?: 'primary';
+  children: ReactNode;
+}
+
+/** Leva a Entrar ou Criar conta e volta para a página de onde a pessoa saiu. */
+export function EntryLink({ to, variant, children }: EntryLinkProps) {
   const pathname = usePathname();
   const router = useRouter();
   const query = pathname === '/' ? undefined : { voltar: pathname };
   return (
-    <Button asChild variant="primary">
+    <Button asChild variant={variant}>
       <Link
-        href={{ pathname: '/entrar', query }}
+        href={{ pathname: to, query }}
         onClick={(event) => {
           const { search } = window.location;
           if (!search || event.ctrlKey || event.metaKey || event.shiftKey) return;
           // Os filtros da biblioteca ficam no endereço e precisam voltar também.
           event.preventDefault();
-          router.push({ pathname: '/entrar', query: { voltar: pathname + search } });
+          router.push({ pathname: to, query: { voltar: pathname + search } });
         }}
       >
-        {t('signIn')}
+        {children}
       </Link>
     </Button>
+  );
+}
+
+function SignInLink() {
+  const t = useTranslations('Auth');
+  return (
+    <EntryLink to="/entrar" variant="primary">
+      {t('signIn')}
+    </EntryLink>
   );
 }
 

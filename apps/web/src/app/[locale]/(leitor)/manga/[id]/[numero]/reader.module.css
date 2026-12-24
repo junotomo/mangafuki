@@ -50,6 +50,20 @@
   padding: 0;
 }
 
+.srOnly {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.top .talk {
+  position: relative;
+  flex: none;
+  padding-inline: var(--mf-space-3);
+}
+
 .reader .stage {
   position: relative;
   flex: 1;
@@ -59,6 +73,33 @@
   min-height: 0;
   max-width: none;
   padding: var(--mf-space-4);
+}
+
+.middle {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--mf-space-4);
+  overflow: auto;
+  width: 21rem;
+  padding: var(--mf-space-4);
+  border-inline-start: 1px solid var(--mf-border);
+  background: var(--mf-surface);
+  color: var(--mf-text);
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.panel:focus {
+  outline: none;
 }
 
 .sheet {
@@ -159,6 +200,17 @@
 }
 
 @media (max-width: 860px) {
+  .middle {
+    flex-direction: column;
+  }
+
+  .panel {
+    width: auto;
+    height: 50%;
+    border-block-start: 1px solid var(--mf-border);
+    border-inline-start: 0;
+  }
+
   .name {
     position: absolute;
     clip-path: inset(50%);
@@ -181,6 +233,7 @@
     order: 2;
   }
 
+  .top .talk,
   .top .theme {
     order: 1;
   }

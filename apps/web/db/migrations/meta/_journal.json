@@ -43,6 +43,13 @@
       "when": 1798132587987,
       "tag": "0005_visitas",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798133100788,
+      "tag": "0006_comentarios",
+      "breakpoints": true
     }
   ]
 }

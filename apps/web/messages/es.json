@@ -173,7 +173,8 @@
     "last": "Este es el último capítulo por ahora.",
     "allChapters": "Ver todos los capítulos",
     "broken": "Esta página no cargó.",
-    "retry": "Intentar de nuevo"
+    "retry": "Intentar de nuevo",
+    "comment": "Comentar el capítulo {number, number, ::group-off}"
   },
   "Search": {
     "label": "Buscar manga",
@@ -215,5 +216,31 @@
     "month": "Mes",
     "year": "Año",
     "readers": "{count, plural, one {# lector} other {# lectores}}"
+  },
+  "Comments": {
+    "title": "Comentarios",
+    "titleWithCount": "Comentarios ({count, number})",
+    "ofChapter": "Comentarios del capítulo {number, number, ::group-off}",
+    "invite": "Entra en tu cuenta para comentar.",
+    "write": "Escribe un comentario",
+    "spoiler": "Contiene spoilers",
+    "send": "Comentar",
+    "none": "Todavía no hay comentarios.",
+    "more": "Ver más comentarios",
+    "reveal": "Mostrar spoiler",
+    "delete": "Borrar",
+    "report": "Denunciar",
+    "reported": "Denuncia recibida. Gracias por avisar.",
+    "notLoaded": "Los comentarios no cargaron.",
+    "retry": "Intentar de nuevo",
+    "problem": {
+      "signIn": "Entra en tu cuenta para continuar.",
+      "empty": "Escribe algo antes de enviar.",
+      "tooLong": "El comentario tiene más de 2.000 caracteres.",
+      "tooMany": "Enviaste demasiados comentarios. Espera un minuto e inténtalo de nuevo.",
+      "missing": "Esto ya no existe.",
+      "forbidden": "No puedes hacer eso en este comentario.",
+      "failed": "Algo salió mal. Inténtalo de nuevo."
+    }
   }
 }

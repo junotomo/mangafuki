@@ -5,6 +5,8 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import type { PageImage } from '@/catalog/queries';
 import { type PageLanguage, pageLanguages } from '@/catalog/rules';
+import { Comments } from '@/comments/Comments';
+import { useComments } from '@/comments/useComments';
 import { Icon } from '@/components/Icon';
 import { Link, useRouter } from '@/i18n/navigation';
 import { changePreferences, usePreferences } from '@/preferences/client';
@@ -39,6 +41,7 @@ export function Reader({ series, chapters, index, pages, preferred, initialMode 
   const t = useTranslations('Reader');
   const tSeries = useTranslations('Series');
   const nav = useTranslations('Nav');
+  const tComments = useTranslations('Comments');
   const router = useRouter();
   const { theme } = useTheme();
   const available = pageLanguages.filter((language) => pages[language]);
@@ -48,7 +51,12 @@ export function Reader({ series, chapters, index, pages, preferred, initialMode 
   const [mode, setMode] = useState(initialMode);
   /** Começa em 0. Igual a `total`, é o fim do capítulo. */
   const [current, setCurrent] = useState(0);
+  const [talking, setTalking] = useState(false);
+  /** Depois de aberto, o painel só fica escondido, para não perder um comentário pela metade. */
+  const [talked, setTalked] = useState(false);
+  if (talking && !talked) setTalked(true);
   const stage = useRef<HTMLElement>(null);
+  const panel = useRef<HTMLElement>(null);
   const measured = useRef(false);
 
   // O botão de voltar do navegador traz a página como estava, e a conta pode responder depois dela.
@@ -59,7 +67,8 @@ export function Reader({ series, chapters, index, pages, preferred, initialMode 
   }, [saved, pages]);
   useEffect(() => setMode(rememberedMode()), []);
 
-  const number = chapters[index]?.number;
+  const number = chapters[index]?.number ?? 0;
+  const comments = useComments(series.id, number);
   useEffect(() => {
     // Guardar aqui, e não ao montar a página no servidor, evita contar um link só carregado antes da hora.
     fetch('/api/leituras', {
@@ -104,7 +113,7 @@ export function Reader({ series, chapters, index, pages, preferred, initialMode 
     function onKey(event: KeyboardEvent) {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       // Nesses controles, as setas já têm outra função.
-      if ((event.target as Element).closest?.('select, input, textarea, [role="radio"]')) return;
+      if ((event.target as Element).closest?.('select, input, textarea, aside, [role="radio"]')) return;
       if (event.key === 'ArrowLeft') goTo(at + 1);
       else if (event.key === 'ArrowRight') goTo(at - 1);
       else return;
@@ -131,7 +140,7 @@ export function Reader({ series, chapters, index, pages, preferred, initialMode 
 
   const ending = (
     <section className={styles.notice}>
-      <p>{t('ended', { number: chapter?.number ?? 0 })}</p>
+      <p>{t('ended', { number })}</p>
       {next ? (
         <>
           <h2>{t('upNext', { title: next.title ?? tSeries('chapter', { number: next.number }) })}</h2>
@@ -144,6 +153,15 @@ export function Reader({ series, chapters, index, pages, preferred, initialMode 
       ) : (
         <h2>{t('last')}</h2>
       )}
+      <Button
+        onClick={() => {
+          setTalking(true);
+          // No celular, o painel abre embaixo e longe deste botão.
+          requestAnimationFrame(() => panel.current?.focus());
+        }}
+      >
+        {t('comment', { number })}
+      </Button>
       <Link href={base}>{t('allChapters')}</Link>
     </section>
   );
@@ -207,6 +225,18 @@ export function Reader({ series, chapters, index, pages, preferred, initialMode 
             ]}
           />
           <Button
+            className={styles.talk}
+            aria-expanded={talking}
+            aria-controls={talking ? 'comentarios' : undefined}
+            onClick={() => setTalking(!talking)}
+          >
+            <Icon name="comment" />
+            <span aria-hidden="true">{comments.page?.count}</span>
+            <span className={styles.srOnly}>
+              {tComments('titleWithCount', { count: comments.page?.count ?? 0 })}
+            </span>
+          </Button>
+          <Button
             className={`${styles.square} ${styles.theme}`}
             aria-label={nav('theme')}
             onClick={() => themeActions.setTheme(theme === 'dark' ? 'light' : 'dark')}
@@ -216,22 +246,22 @@ export function Reader({ series, chapters, index, pages, preferred, initialMode 
         </div>
       </header>
 
-      {mode === 'scroll' ? (
-        // Sem `tabIndex`, a área que rola não recebe as setas do teclado.
-        <main className={`${styles.stage} ${styles.scroll}`} id="conteudo" tabIndex={0} ref={stage}>
-          {sheets.map((page, position) => (
-            <PageSheet
-              key={page.id}
-              page={page}
-              alt={alt(position)}
-              lazy={position > 1}
-              onLoad={position === 0 ? measure : undefined}
-            />
-          ))}
-          {ending}
-        </main>
-      ) : (
-        <>
+      <div className={styles.middle}>
+        {mode === 'scroll' ? (
+          // Sem `tabIndex`, a área que rola não recebe as setas do teclado.
+          <main className={`${styles.stage} ${styles.scroll}`} id="conteudo" tabIndex={0} ref={stage}>
+            {sheets.map((page, position) => (
+              <PageSheet
+                key={page.id}
+                page={page}
+                alt={alt(position)}
+                lazy={position > 1}
+                onLoad={position === 0 ? measure : undefined}
+              />
+            ))}
+            {ending}
+          </main>
+        ) : (
           <main className={styles.stage} id="conteudo" tabIndex={-1} ref={stage}>
             {sheet ? <PageSheet key={sheet.id} page={sheet} alt={alt(at)} onLoad={measure} /> : ending}
             {!ended && (
@@ -255,32 +285,47 @@ export function Reader({ series, chapters, index, pages, preferred, initialMode 
               </button>
             )}
           </main>
-          <footer className={styles.bottom}>
-            <Button aria-disabled={ended} onClick={() => goTo(at + 1)}>
-              <Icon name="back" />
-              {t('next')}
-            </Button>
-            <input
-              className={styles.slider}
-              type="range"
-              dir="rtl"
-              min={1}
-              // A posição depois da última página é o fim do capítulo.
-              max={total + 1}
-              value={at + 1}
-              aria-label={t('jump')}
-              aria-valuetext={ended ? t('end') : alt(at)}
-              onChange={(event) => goTo(Number(event.target.value) - 1)}
-            />
-            <span className={styles.count} role="status">
-              {ended ? t('end') : `${at + 1} / ${total}`}
-            </span>
-            <Button aria-disabled={at === 0} onClick={() => goTo(at - 1)}>
-              {t('previous')}
-              <Icon name="forward" />
-            </Button>
-          </footer>
-        </>
+        )}
+        {talked && (
+          <aside
+            hidden={!talking}
+            className={styles.panel}
+            id="comentarios"
+            aria-labelledby="comentarios-titulo"
+            tabIndex={-1}
+            ref={panel}
+          >
+            <h2 id="comentarios-titulo">{tComments('ofChapter', { number })}</h2>
+            <Comments comments={comments} />
+          </aside>
+        )}
+      </div>
+      {mode === 'page' && (
+        <footer className={styles.bottom}>
+          <Button aria-disabled={ended} onClick={() => goTo(at + 1)}>
+            <Icon name="back" />
+            {t('next')}
+          </Button>
+          <input
+            className={styles.slider}
+            type="range"
+            dir="rtl"
+            min={1}
+            // A posição depois da última página é o fim do capítulo.
+            max={total + 1}
+            value={at + 1}
+            aria-label={t('jump')}
+            aria-valuetext={ended ? t('end') : alt(at)}
+            onChange={(event) => goTo(Number(event.target.value) - 1)}
+          />
+          <span className={styles.count} role="status">
+            {ended ? t('end') : `${at + 1} / ${total}`}
+          </span>
+          <Button aria-disabled={at === 0} onClick={() => goTo(at - 1)}>
+            {t('previous')}
+            <Icon name="forward" />
+          </Button>
+        </footer>
       )}
     </div>
   );

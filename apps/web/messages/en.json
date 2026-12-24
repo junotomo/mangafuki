@@ -173,7 +173,8 @@
     "last": "This is the latest chapter for now.",
     "allChapters": "See all chapters",
     "broken": "This page did not load.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "comment": "Comment on chapter {number, number, ::group-off}"
   },
   "Search": {
     "label": "Search manga",
@@ -215,5 +216,31 @@
     "month": "Month",
     "year": "Year",
     "readers": "{count, plural, one {# reader} other {# readers}}"
+  },
+  "Comments": {
+    "title": "Comments",
+    "titleWithCount": "Comments ({count, number})",
+    "ofChapter": "Comments on chapter {number, number, ::group-off}",
+    "invite": "Sign in to your account to comment.",
+    "write": "Write a comment",
+    "spoiler": "Contains spoilers",
+    "send": "Comment",
+    "none": "There are no comments yet.",
+    "more": "See more comments",
+    "reveal": "Show spoiler",
+    "delete": "Delete",
+    "report": "Report",
+    "reported": "Report received. Thank you for letting us know.",
+    "notLoaded": "The comments did not load.",
+    "retry": "Try again",
+    "problem": {
+      "signIn": "Sign in to your account to continue.",
+      "empty": "Write something before sending.",
+      "tooLong": "The comment is longer than 2,000 characters.",
+      "tooMany": "You sent too many comments. Wait a minute and try again.",
+      "missing": "This no longer exists.",
+      "forbidden": "You cannot do that to this comment.",
+      "failed": "Something went wrong. Try again."
+    }
   }
 }

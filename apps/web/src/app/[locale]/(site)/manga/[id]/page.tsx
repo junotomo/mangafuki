@@ -9,6 +9,7 @@ import { canManage, getViewer } from '@/catalog/access';
 import styles from '@/catalog/catalog.module.css';
 import { allLanguages, Languages } from '@/catalog/Languages';
 import { findSeries } from '@/catalog/queries';
+import { SeriesComments } from '@/comments/SeriesComments';
 import { Link } from '@/i18n/navigation';
 import { ChapterLink } from '@/reading/ChapterLink';
 import { lastRead } from '@/reading/server';
@@ -60,26 +61,29 @@ export default async function SeriesPage({ params }: PageProps<'/[locale]/manga/
           )}
         </div>
       </section>
-      <section className={styles.chapters} aria-labelledby="capitulos">
-        <div className={styles.bar}>
-          <h2 id="capitulos">{t('chapters')}</h2>
-          {canManage(viewer) && (
-            <Button asChild size="sm">
-              <Link href={{ pathname: '/adicionar', query: { manga: id } }}>{nav('addChapters')}</Link>
-            </Button>
+      <div className={styles.columns}>
+        <section className={styles.chapters} aria-labelledby="capitulos">
+          <div className={styles.bar}>
+            <h2 id="capitulos">{t('chapters')}</h2>
+            {canManage(viewer) && (
+              <Button asChild size="sm">
+                <Link href={{ pathname: '/adicionar', query: { manga: id } }}>{nav('addChapters')}</Link>
+              </Button>
+            )}
+          </div>
+          {series.chapters.length > 0 && (
+            <ChapterList
+              seriesId={id}
+              chapters={series.chapters.map(({ createdAt, pageCount, ...chapter }) => ({
+                ...chapter,
+                // O servidor escreve a data relativa, para a tela não mudar ao carregar.
+                info: t('pages', { count: pageCount, when: format.relativeTime(createdAt, now) }),
+              }))}
+            />
           )}
-        </div>
-        {series.chapters.length > 0 && (
-          <ChapterList
-            seriesId={id}
-            chapters={series.chapters.map(({ createdAt, pageCount, ...chapter }) => ({
-              ...chapter,
-              // O servidor escreve a data relativa, para a tela não mudar ao carregar.
-              info: t('pages', { count: pageCount, when: format.relativeTime(createdAt, now) }),
-            }))}
-          />
-        )}
-      </section>
+        </section>
+        <SeriesComments series={id} className={styles.talk} />
+      </div>
     </>
   );
 }

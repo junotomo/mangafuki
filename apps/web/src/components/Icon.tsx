@@ -8,6 +8,7 @@ const paths = {
   back: 'M15 5l-7 7 7 7',
   forward: 'M9 5l7 7-7 7',
   skip: 'M6 5l7 7-7 7M17 5v14',
+  comment: 'M4 5h16v11H11l-5 4v-4H4z',
   order: 'M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4',
   theme: 'M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18',
 };
