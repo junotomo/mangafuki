@@ -203,14 +203,14 @@
     "read": "Read {title}, Ch. {number, number, ::group-off}"
   },
   "Mangadex": {
-    "ratingSource": "Rating on MangaDex",
+    "ratingLabel": "Rating",
     "rating": "{rating, number, ::.00}",
-    "chapter": "MangaDex: ch. {number, number, ::group-off}"
+    "chapter": "Ch. {number, number, ::group-off}"
   },
   "Library": {
     "title": "Library",
     "count": "{count, plural, one {# manga} other {# manga}}",
-    "chapters": "{count, plural, =0 {No chapters yet} one {# chapter} other {# chapters}}",
+    "chapters": "{count, plural, =0 {Not readable here yet} one {# chapter} other {# chapters}}",
     "show": "Show",
     "all": "All",
     "favorites": "Favorites",

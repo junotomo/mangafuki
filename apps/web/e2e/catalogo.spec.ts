@@ -77,7 +77,7 @@ test('um mangá sem capítulos aparece no Início, na biblioteca e na busca, sem
   await page.context().clearCookies();
   await page.goto('/pt-BR/biblioteca');
   const card = page.getByRole('article').filter({ hasText: title });
-  await expect(card).toContainText('Nenhum capítulo ainda');
+  await expect(card).toContainText('Ainda não dá para ler');
   await expect(card.getByRole('link')).toHaveCount(1);
   await search(page).fill(title);
   await expect(page.getByRole('status').filter({ hasText: '1 mangá encontrado' })).toHaveCount(1);
@@ -103,12 +103,12 @@ test('o cartão mostra a nota e o último capítulo do MangaDex, só quando ele 
   // Os números chegam depois da primeira visita.
   await expect(async () => {
     await page.goto('/pt-BR/biblioteca');
-    await expect(card('Com nota')).toContainText('Nota no MangaDex9,55', { timeout: 500 });
+    await expect(card('Com nota')).toContainText('Nota9,55', { timeout: 500 });
   }).toPass();
-  await expect(card('Com nota')).toContainText('MangaDex: cap. 1202,5');
-  await expect(card('Sem nota')).not.toContainText('MangaDex');
+  await expect(card('Com nota')).toContainText('Cap. 1202,5');
+  await expect(card('Sem nota')).not.toContainText(/Nota9|Cap\./);
   await page.goto('/pt-BR');
-  await expect(card('Com nota')).toContainText('MangaDex: cap. 1202,5');
+  await expect(card('Com nota')).toContainText('Cap. 1202,5');
 });
 
 test('a busca que falha avisa', async ({ page }) => {
