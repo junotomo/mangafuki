@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 const port = 3100;
+export const outbox = `${import.meta.dirname}/test-results/emails.jsonl`;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -14,7 +15,14 @@ export default defineConfig({
     launchOptions: { executablePath: process.env.CHROMIUM_PATH || undefined },
   },
   webServer: {
-    command: `npm run start -- --port ${port}`,
+    command: `npm run db:migrate && npm run start -- --port ${port}`,
+    env: {
+      DATABASE_URL:
+        process.env.TEST_DATABASE_URL ?? 'postgres://mangafuki:mangafuki@localhost:5432/mangafuki_test',
+      BETTER_AUTH_URL: `http://localhost:${port}`,
+      BETTER_AUTH_SECRET: 'segredo-so-para-os-testes-0000000',
+      MAIL_OUTBOX: outbox,
+    },
     url: `http://localhost:${port}/pt-BR`,
     reuseExistingServer: !process.env.CI,
   },

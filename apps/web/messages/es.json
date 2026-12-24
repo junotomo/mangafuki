@@ -8,7 +8,8 @@
     "home": "Inicio",
     "account": "Cuenta",
     "locale": "Idioma del sitio",
-    "theme": "Cambiar entre tema claro y oscuro"
+    "theme": "Cambiar entre tema claro y oscuro",
+    "yourAccount": "Tu cuenta, {name}"
   },
   "Home": {
     "title": "Inicio",
@@ -34,5 +35,47 @@
     "title": "Página no encontrada",
     "text": "Es posible que la dirección haya cambiado o sea incorrecta.",
     "home": "Ir al Inicio"
+  },
+  "Auth": {
+    "name": "Nombre",
+    "nameHint": "Aparece en tus comentarios.",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "newPassword": "Contraseña",
+    "passwordHint": "Al menos {min} caracteres.",
+    "required": "Completa este campo.",
+    "invalidEmail": "Revisa el correo. Ejemplo: nombre@sitio.com.",
+    "shortPassword": "Usa al menos {min} caracteres.",
+    "wrongLogin": "El correo o la contraseña no son correctos.",
+    "emailTaken": "Ya existe una cuenta con este correo.",
+    "tooMany": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
+    "expiredLink": "Este enlace caducó o ya se usó.",
+    "failed": "No funcionó. Inténtalo de nuevo.",
+    "signIn": "Entrar",
+    "signInTitle": "Entrar",
+    "signInText": "Tus mangas y los capítulos que leíste.",
+    "forgot": "Olvidé mi contraseña",
+    "noAccount": "¿Aún no tienes cuenta?",
+    "signUp": "Crear cuenta",
+    "signUpTitle": "Crear cuenta",
+    "signUpText": "Para comentar, guardar favoritos y recibir avisos.",
+    "hasAccount": "¿Ya tienes cuenta?",
+    "signOut": "Salir",
+    "or": "o",
+    "google": "Continuar con Google",
+    "resetTitle": "Recuperar contraseña",
+    "resetText": "Te enviaremos un enlace para crear una nueva.",
+    "sendLink": "Enviar enlace",
+    "linkSent": "Si existe una cuenta con ese correo, el enlace llega en unos minutos.",
+    "backToSignIn": "Volver a entrar",
+    "newPasswordTitle": "Nueva contraseña",
+    "newPasswordText": "Tendrás que entrar de nuevo en todos tus dispositivos.",
+    "savePassword": "Guardar contraseña",
+    "askAgain": "Pedir otro enlace",
+    "passwordChanged": "Contraseña cambiada. Entra con la nueva."
+  },
+  "Mail": {
+    "resetSubject": "Crea una nueva contraseña en MangaFuki",
+    "resetText": "Para crear una nueva contraseña, abre este enlace en 1 hora como máximo:\n\n{url}\n\nSi no lo pediste, ignora este correo. Tu contraseña sigue igual."
   }
 }

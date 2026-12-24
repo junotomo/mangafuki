@@ -2,6 +2,7 @@
 
 import { Button } from 'mangafuki-ds';
 import { useLocale, useTranslations } from 'next-intl';
+import type { ReactNode } from 'react';
 import { usePathname, useRouter } from '@/i18n/routing';
 import { themeActions, useTheme } from '@/theme/ThemeProvider';
 import styles from './Header.module.css';
@@ -13,8 +14,8 @@ const languages = [
   { locale: 'es', short: 'ES' },
 ] as const;
 
-/** Escolha do idioma do site e botão de tema. */
-export function HeaderTools() {
+/** Escolha do idioma do site e botão de tema. O topo acrescenta a conta em `children`. */
+export function HeaderTools({ children }: { children?: ReactNode }) {
   const t = useTranslations('Nav');
   const locale = useLocale();
   const pathname = usePathname();
@@ -44,6 +45,7 @@ export function HeaderTools() {
       >
         <Icon name="theme" />
       </Button>
+      {children}
     </div>
   );
 }

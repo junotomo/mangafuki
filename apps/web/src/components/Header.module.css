@@ -63,6 +63,23 @@
   padding: 0;
 }
 
+.face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--mf-brand);
+  color: var(--mf-on-brand);
+  font: var(--mf-text-label);
+  text-decoration: none;
+}
+
+.face[aria-hidden] {
+  background: var(--mf-surface-sunken);
+}
+
 @media (max-width: 640px) {
   .row {
     padding-inline: var(--mf-space-4);

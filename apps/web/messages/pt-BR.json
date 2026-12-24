@@ -8,7 +8,8 @@
     "home": "Início",
     "account": "Conta",
     "locale": "Idioma do site",
-    "theme": "Trocar tema claro ou escuro"
+    "theme": "Trocar tema claro ou escuro",
+    "yourAccount": "Sua conta, {name}"
   },
   "Home": {
     "title": "Início",
@@ -34,5 +35,47 @@
     "title": "Página não encontrada",
     "text": "O endereço pode ter mudado ou estar errado.",
     "home": "Ir para o Início"
+  },
+  "Auth": {
+    "name": "Nome",
+    "nameHint": "Aparece nos seus comentários.",
+    "email": "E-mail",
+    "password": "Senha",
+    "newPassword": "Senha",
+    "passwordHint": "Pelo menos {min} caracteres.",
+    "required": "Preencha este campo.",
+    "invalidEmail": "Confira o e-mail. Exemplo: nome@site.com.",
+    "shortPassword": "Use pelo menos {min} caracteres.",
+    "wrongLogin": "E-mail ou senha não conferem.",
+    "emailTaken": "Já existe uma conta com este e-mail.",
+    "tooMany": "Muitas tentativas. Espere um pouco e tente de novo.",
+    "expiredLink": "Este link expirou ou já foi usado.",
+    "failed": "Não deu certo. Tente de novo.",
+    "signIn": "Entrar",
+    "signInTitle": "Entrar",
+    "signInText": "Seus mangás e os capítulos que você leu.",
+    "forgot": "Esqueci minha senha",
+    "noAccount": "Ainda não tem conta?",
+    "signUp": "Criar conta",
+    "signUpTitle": "Criar conta",
+    "signUpText": "Para comentar, favoritar e receber avisos.",
+    "hasAccount": "Já tem conta?",
+    "signOut": "Sair",
+    "or": "ou",
+    "google": "Continuar com Google",
+    "resetTitle": "Recuperar senha",
+    "resetText": "Enviaremos um link para você criar uma nova.",
+    "sendLink": "Enviar link",
+    "linkSent": "Se houver uma conta com esse e-mail, o link chega em alguns minutos.",
+    "backToSignIn": "Voltar para entrar",
+    "newPasswordTitle": "Nova senha",
+    "newPasswordText": "Você vai entrar de novo em todos os aparelhos.",
+    "savePassword": "Salvar senha",
+    "askAgain": "Pedir outro link",
+    "passwordChanged": "Senha trocada. Entre com a senha nova."
+  },
+  "Mail": {
+    "resetSubject": "Crie uma nova senha no MangaFuki",
+    "resetText": "Para criar uma nova senha, abra este link em até 1 hora:\n\n{url}\n\nSe você não pediu, ignore este e-mail. Sua senha continua a mesma."
   }
 }

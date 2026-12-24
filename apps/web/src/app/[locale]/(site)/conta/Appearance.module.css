@@ -1,3 +1,11 @@
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mf-space-4);
+  max-width: 41rem;
+}
+
 .box {
   display: flex;
   flex-direction: column;

@@ -8,7 +8,8 @@
     "home": "Home",
     "account": "Account",
     "locale": "Site language",
-    "theme": "Switch between light and dark theme"
+    "theme": "Switch between light and dark theme",
+    "yourAccount": "Your account, {name}"
   },
   "Home": {
     "title": "Home",
@@ -34,5 +35,47 @@
     "title": "Page not found",
     "text": "The address may have changed or be wrong.",
     "home": "Go to Home"
+  },
+  "Auth": {
+    "name": "Name",
+    "nameHint": "Shown on your comments.",
+    "email": "Email",
+    "password": "Password",
+    "newPassword": "Password",
+    "passwordHint": "At least {min} characters.",
+    "required": "Fill in this field.",
+    "invalidEmail": "Check the email. Example: name@site.com.",
+    "shortPassword": "Use at least {min} characters.",
+    "wrongLogin": "The email or password is not correct.",
+    "emailTaken": "There is already an account with this email.",
+    "tooMany": "Too many attempts. Wait a moment and try again.",
+    "expiredLink": "This link has expired or was already used.",
+    "failed": "That did not work. Try again.",
+    "signIn": "Sign in",
+    "signInTitle": "Sign in",
+    "signInText": "Your manga and the chapters you have read.",
+    "forgot": "I forgot my password",
+    "noAccount": "No account yet?",
+    "signUp": "Create account",
+    "signUpTitle": "Create account",
+    "signUpText": "To comment, save favorites and get alerts.",
+    "hasAccount": "Already have an account?",
+    "signOut": "Sign out",
+    "or": "or",
+    "google": "Continue with Google",
+    "resetTitle": "Reset password",
+    "resetText": "We will send you a link to create a new one.",
+    "sendLink": "Send link",
+    "linkSent": "If there is an account with that email, the link arrives in a few minutes.",
+    "backToSignIn": "Back to sign in",
+    "newPasswordTitle": "New password",
+    "newPasswordText": "You will sign in again on all your devices.",
+    "savePassword": "Save password",
+    "askAgain": "Request another link",
+    "passwordChanged": "Password changed. Sign in with the new one."
+  },
+  "Mail": {
+    "resetSubject": "Create a new MangaFuki password",
+    "resetText": "To create a new password, open this link within 1 hour:\n\n{url}\n\nIf you did not ask for this, ignore this email. Your password stays the same."
   }
 }

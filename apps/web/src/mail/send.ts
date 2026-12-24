@@ -1,0 +1,23 @@
+import 'server-only';
+import { appendFile } from 'node:fs/promises';
+
+export interface Mail {
+  to: string;
+  subject: string;
+  text: string;
+}
+
+/**
+ * Entrega um e-mail. O serviço de envio ainda não foi escolhido.
+ * Em desenvolvimento, a mensagem sai no terminal. Nos testes, vai para o arquivo `MAIL_OUTBOX`.
+ */
+export async function sendMail(mail: Mail) {
+  if (process.env.MAIL_OUTBOX) {
+    await appendFile(process.env.MAIL_OUTBOX, `${JSON.stringify(mail)}\n`);
+  } else if (process.env.NODE_ENV === 'development') {
+    console.info(`\nE-mail para ${mail.to}\n${mail.subject}\n\n${mail.text}\n`);
+  } else {
+    // O texto traz um link secreto, por isso não vai para o registro.
+    console.error('E-mail não enviado: falta configurar um serviço de envio.');
+  }
+}

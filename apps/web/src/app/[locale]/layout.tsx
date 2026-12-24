@@ -5,8 +5,6 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { Header } from '@/components/Header';
-import { NavLinks } from '@/components/NavLinks';
 import { routing } from '@/i18n/routing';
 import { themeScript } from '@/theme/theme';
 import { ThemeProvider } from '@/theme/ThemeProvider';
@@ -41,11 +39,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
             <a className="skip" href="#conteudo">
               {t('skip')}
             </a>
-            <Header />
-            <main id="conteudo" tabIndex={-1}>
-              {children}
-            </main>
-            <NavLinks className="dock" icons />
+            {children}
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>

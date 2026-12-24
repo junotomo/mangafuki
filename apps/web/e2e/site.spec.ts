@@ -95,9 +95,13 @@ test.describe('tema', () => {
 
 test('o teclado alcança o conteúdo e troca o tema', async ({ page }) => {
   await page.goto('/pt-BR/conta');
+  const signIn = page.getByRole('main').getByRole('link', { name: 'Entrar' });
+  await expect(signIn).toBeVisible();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Pular para o conteúdo' })).toBeFocused();
   await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(signIn).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('radio', { name: 'Escuro' })).toBeFocused();
   await themeButton(page).focus();
