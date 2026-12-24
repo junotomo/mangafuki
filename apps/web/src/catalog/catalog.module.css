@@ -68,6 +68,29 @@
   margin-block-start: auto;
 }
 
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mf-space-1);
+  color: var(--mf-text);
+  font: var(--mf-text-label);
+}
+
+.rating svg {
+  width: 1rem;
+  height: 1rem;
+  color: var(--mf-link);
+  fill: currentColor;
+}
+
+.srOnly {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 .updates {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

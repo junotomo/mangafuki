@@ -3,12 +3,15 @@ import type { Metadata } from 'next';
 import type { Locale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { headers } from 'next/headers';
+import { after } from 'next/server';
 import { getViewer } from '@/catalog/access';
 import catalogStyles from '@/catalog/catalog.module.css';
 import { Languages } from '@/catalog/Languages';
 import { filterCatalog, readFilter } from '@/catalog/library';
 import { MangaCard } from '@/catalog/MangaCard';
+import { MangadexFacts } from '@/catalog/MangadexFacts';
 import { listCatalog } from '@/catalog/queries';
+import { refreshFromMangadex } from '@/catalog/refresh';
 import { Link } from '@/i18n/navigation';
 import { ChapterLink } from '@/reading/ChapterLink';
 import { Filters } from './Filters';
@@ -28,6 +31,7 @@ export default async function LibraryPage({ params, searchParams }: Props) {
   const t = await getTranslations('Library');
   const tSeries = await getTranslations('Series');
   const viewer = await getViewer(await headers());
+  after(refreshFromMangadex);
   const filter = readFilter(await searchParams);
   // Sem conta não há favoritos nem histórico, então o filtro também não aparece.
   if (!viewer) filter.show = 'all';
@@ -60,11 +64,12 @@ export default async function LibraryPage({ params, searchParams }: Props) {
         </div>
       )}
       <div className={catalogStyles.cards}>
-        {items.map(({ id, title, chapterCount, firstChapter, languages, last }) => {
+        {items.map(({ id, title, chapterCount, firstChapter, languages, last, mangadexRating, mangadexChapter }) => {
           const number = last?.number ?? firstChapter;
           const action = number !== null && tSeries(last ? 'resume' : 'read', { number });
           return (
             <MangaCard key={id} id={id} title={title} headingLevel={2}>
+              <MangadexFacts rating={mangadexRating} chapter={mangadexChapter} />
               <span>{t('chapters', { count: chapterCount })}</span>
               <Languages languages={languages} />
               {number !== null && (

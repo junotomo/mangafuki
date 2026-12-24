@@ -7,6 +7,9 @@ export interface CatalogItem {
   originalTitle: string | null;
   description: string | null;
   updatedAt: Date;
+  /** Nota e último capítulo no MangaDex, se ele informar. */
+  mangadexRating: number | null;
+  mangadexChapter: number | null;
   chapterCount: number;
   /** `null` se ainda não há capítulo. */
   firstChapter: number | null;

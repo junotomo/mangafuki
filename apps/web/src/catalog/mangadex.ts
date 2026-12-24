@@ -1,5 +1,5 @@
 import 'server-only';
-import { type Reference, readReferences } from './references';
+import { type Reference, readLastChapter, readRatings, readReferences } from './references';
 import { COVER_MAX_BYTES } from './rules';
 
 // Os testes trocam os dois endereços.
@@ -8,11 +8,11 @@ const COVERS = process.env.MANGADEX_COVERS_URL || 'https://uploads.mangadex.org/
 const DAY_S = 24 * 60 * 60;
 
 /** O MangaDex pede um User-Agent verdadeiro e aceita cerca de 5 pedidos por segundo. */
-async function get(url: string) {
+async function get(url: string, cache: RequestInit = { next: { revalidate: DAY_S } }) {
   const response = await fetch(url, {
     headers: { 'User-Agent': 'MangaFuki' },
     signal: AbortSignal.timeout(8000),
-    next: { revalidate: DAY_S },
+    ...cache,
   });
   if (!response.ok) throw new Error(`O MangaDex respondeu ${response.status}.`);
   return response;
@@ -29,6 +29,17 @@ export async function searchReferences(text: string): Promise<Reference[] | null
     console.error('A busca no MangaDex falhou.', error);
     return null;
   }
+}
+
+/** Notas das obras, pelo id. As obras sem votos ficam de fora. */
+export async function fetchRatings(ids: readonly string[]): Promise<Map<string, number>> {
+  const params = new URLSearchParams(ids.map((id) => ['manga[]', id]));
+  return readRatings(await (await get(`${API}/statistics/manga?${params}`, { cache: 'no-store' })).json());
+}
+
+/** Maior número de capítulo que o MangaDex lista, em qualquer idioma. */
+export async function fetchLastChapter(id: string): Promise<number | null> {
+  return readLastChapter(await (await get(`${API}/manga/${id}/aggregate`, { cache: 'no-store' })).json());
 }
 
 /** Baixa a capa com 512 pixels de largura. Quem chama já conferiu `id` e `file`. */

@@ -202,6 +202,11 @@
     "failed": "La búsqueda falló. Inténtalo de nuevo.",
     "read": "Leer {title}, Cap. {number, number, ::group-off}"
   },
+  "Mangadex": {
+    "ratingSource": "Nota en MangaDex",
+    "rating": "{rating, number, ::.00}",
+    "chapter": "MangaDex: cap. {number, number, ::group-off}"
+  },
   "Library": {
     "title": "Biblioteca",
     "count": "{count, plural, one {# manga} other {# mangas}}",

@@ -123,6 +123,11 @@ export const series = pgTable('series', {
   genres: text('genres').array().$type<Genre[]>().notNull().default([]),
   /** Obra de onde vieram os dados. O MangaDex pede crédito. */
   mangadexId: uuid('mangadex_id'),
+  /** Nota de 1 a 10 e último capítulo no MangaDex. Ficam vazios se ele não informar. */
+  mangadexRating: numeric('mangadex_rating', { precision: 4, scale: 2, mode: 'number' }),
+  mangadexChapter: numeric('mangadex_chapter', { precision: 7, scale: 2, mode: 'number' }),
+  /** Quando a nota e o capítulo foram conferidos. */
+  mangadexCheckedAt: instant('mangadex_checked_at'),
   coverKey: text('cover_key').notNull(),
   coverType: text('cover_type').notNull(),
   createdAt: createdAt(),

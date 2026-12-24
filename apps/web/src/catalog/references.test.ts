@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { isCoverFile, readReferences } from './references';
+import { isCoverFile, readLastChapter, readRatings, readReferences } from './references';
 
 const id = '0f3b1c1e-1111-4222-8333-444455556666';
 const work = {
@@ -61,4 +61,18 @@ test('aceita campos vazios e deixa de fora obras sem título ou sem identificaç
 test('só aceita um nome de arquivo simples para a capa', () => {
   expect(isCoverFile('0f3b1c1e-1111.png')).toBe(true);
   for (const name of ['../a.jpg', 'a/b.jpg', 'a.svg', 'a.jpg?x', '', null]) expect(isCoverFile(name)).toBe(false);
+});
+
+test('lê as notas e deixa de fora as obras sem votos', () => {
+  const statistics = { a: { rating: { average: 9.6, bayesian: 9.55 } }, b: { rating: { average: null, bayesian: null } }, c: {} };
+  expect([...readRatings({ statistics })]).toEqual([['a', 9.55]]);
+  expect(readRatings({ statistics: [] }).size).toBe(0);
+});
+
+test('acha o último capítulo entre os volumes', () => {
+  const chapters = (...all: string[]) => ({ chapters: Object.fromEntries(all.map((chapter) => [chapter, { chapter }])) });
+  const volumes = { none: chapters('100', '101.5', 'none'), 2: chapters('9', '10'), 1: { chapters: [{ chapter: '1' }] } };
+  expect(readLastChapter({ volumes })).toBe(101.5);
+  expect(readLastChapter({ volumes: { none: chapters('none') } })).toBeNull();
+  expect(readLastChapter({ volumes: [] })).toBeNull();
 });

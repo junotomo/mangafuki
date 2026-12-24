@@ -9,6 +9,8 @@ const item = (title: string, changes: Partial<CatalogItem> = {}): CatalogItem =>
   originalTitle: null,
   description: null,
   updatedAt: daysAgo(1),
+  mangadexRating: null,
+  mangadexChapter: null,
   chapterCount: 1,
   firstChapter: 1,
   languages: ['ja'],

@@ -2,11 +2,14 @@ import { Button } from 'mangafuki-ds';
 import type { Locale } from 'next-intl';
 import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server';
 import { headers } from 'next/headers';
+import { after } from 'next/server';
 import { getViewer } from '@/catalog/access';
 import styles from '@/catalog/catalog.module.css';
 import { allLanguages, Languages } from '@/catalog/Languages';
 import { MangaCard } from '@/catalog/MangaCard';
+import { MangadexFacts } from '@/catalog/MangadexFacts';
 import { listCatalog, listLatest } from '@/catalog/queries';
+import { refreshFromMangadex } from '@/catalog/refresh';
 import { Banner, type Slide } from '@/home/Banner';
 import home from '@/home/home.module.css';
 import { TopTen } from '@/home/TopTen';
@@ -27,6 +30,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const series = await getTranslations('Series');
   const format = await getFormatter();
   const viewer = await getViewer(await headers());
+  after(refreshFromMangadex);
   const now = new Date();
   const since = periodStarts(now);
   const [latest, visited, catalog, popular, week, month, year] = await Promise.all([
@@ -82,7 +86,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
           <section className={home.latest}>
             <h2>{t('latest')}</h2>
             <ul className={styles.updates}>
-              {latest.map(({ id, title, chapters }) => (
+              {latest.map(({ id, title, chapters, mangadexRating, mangadexChapter }) => (
                 <li key={id} className={styles.update}>
                   {/* O título ao lado já é o link com nome. */}
                   <Link href={`/manga/${id}`} tabIndex={-1} aria-hidden="true">
@@ -92,6 +96,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
                     <h3>
                       <Link href={`/manga/${id}`}>{title}</Link>
                     </h3>
+                    <MangadexFacts rating={mangadexRating} chapter={mangadexChapter} />
                     <Languages languages={allLanguages(chapters)} />
                     <ul className={styles.recent}>
                       {chapters.slice(0, 3).map(({ number, createdAt }) => (
@@ -115,8 +120,10 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
         <section className={home.upcoming} aria-labelledby="para-conhecer">
           <h2 id="para-conhecer">{t('upcoming')}</h2>
           <div className={styles.cards}>
-            {upcoming.map(({ id, title }) => (
-              <MangaCard key={id} id={id} title={title} headingLevel={3} />
+            {upcoming.map(({ id, title, mangadexRating, mangadexChapter }) => (
+              <MangaCard key={id} id={id} title={title} headingLevel={3}>
+                <MangadexFacts rating={mangadexRating} chapter={mangadexChapter} />
+              </MangaCard>
             ))}
           </div>
         </section>

@@ -62,3 +62,22 @@ export function readReferences(body: unknown): Reference[] | null {
     };
   });
 }
+
+/** Lê as notas das obras. A média ponderada é a que o MangaDex mostra. */
+export function readRatings(body: unknown): Map<string, number> {
+  const found = Object.entries(object(object(body).statistics)).flatMap(([id, statistics]): [string, number][] => {
+    const rating = object(object(statistics).rating).bayesian;
+    return typeof rating === 'number' && rating >= 1 && rating <= 10 ? [[id, rating]] : [];
+  });
+  return new Map(found);
+}
+
+/** Acha o maior número na lista de volumes. Um volume ou uma lista vazia pode vir como `[]`. */
+export function readLastChapter(body: unknown): number | null {
+  const numbers = Object.values(object(object(body).volumes))
+    .flatMap((volume) => Object.values(object(object(volume).chapters)))
+    .map((item) => text(object(item).chapter))
+    .filter((number) => /^\d{1,5}(\.\d{1,2})?$/.test(number))
+    .map(Number);
+  return numbers.length > 0 ? Math.max(...numbers) : null;
+}

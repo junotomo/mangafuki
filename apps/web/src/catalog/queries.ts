@@ -72,6 +72,8 @@ export interface SeriesSummary {
   authors: string | null;
   genres: Genre[];
   mangadexId: string | null;
+  mangadexRating: number | null;
+  mangadexChapter: number | null;
   /** Do mais novo para o mais antigo. */
   chapters: ChapterSummary[];
 }
@@ -84,6 +86,8 @@ const summary = {
   authors: series.authors,
   genres: series.genres,
   mangadexId: series.mangadexId,
+  mangadexRating: series.mangadexRating,
+  mangadexChapter: series.mangadexChapter,
 };
 
 async function withChapters(found: Omit<SeriesSummary, 'chapters'>[]): Promise<SeriesSummary[]> {
@@ -178,6 +182,8 @@ export async function listCatalog(viewer: Viewer): Promise<CatalogItem[]> {
         originalTitle: series.originalTitle,
         description: series.description,
         updatedAt: series.updatedAt,
+        mangadexRating: series.mangadexRating,
+        mangadexChapter: series.mangadexChapter,
         chapterCount: countDistinct(chapters.id),
         firstChapter: min(chapters.number),
         languages: sql<PageLanguage[]>`array_remove(array_agg(distinct ${editions.language}), null)`,

@@ -88,6 +88,29 @@ test('um mangá sem capítulos aparece no Início, na biblioteca e na busca, sem
   await expect(page.getByText('Nenhum capítulo ainda')).toBeVisible();
 });
 
+test('o cartão mostra a nota e o último capítulo do MangaDex, só quando ele informa', async ({ page }) => {
+  await signUpAdmin(page);
+  const id = randomUUID().slice(0, 8);
+  for (const [title, mangadexId] of [
+    [`Com nota ${id}`, '0f3b1c1e-1111-4222-8333-444455556666'],
+    [`Sem nota ${id}`, '0f3b1c1e-1111-4222-8333-444455557777'],
+  ] as const) {
+    const cover = { name: 'capa.png', mimeType: 'image/png', buffer: await image(20) };
+    const created = await page.request.post('/api/mangas', { multipart: { title, mangadexId, rights: 'yes', cover } });
+    expect(created.status()).toBe(201);
+  }
+  const card = (title: string) => page.getByRole('article').filter({ hasText: `${title} ${id}` });
+  // Os números chegam depois da primeira visita.
+  await expect(async () => {
+    await page.goto('/pt-BR/biblioteca');
+    await expect(card('Com nota')).toContainText('Nota no MangaDex9,55', { timeout: 500 });
+  }).toPass();
+  await expect(card('Com nota')).toContainText('MangaDex: cap. 1202,5');
+  await expect(card('Sem nota')).not.toContainText('MangaDex');
+  await page.goto('/pt-BR');
+  await expect(card('Com nota')).toContainText('MangaDex: cap. 1202,5');
+});
+
 test('a busca que falha avisa', async ({ page }) => {
   await page.goto('/pt-BR');
   await page.route('**/api/busca?*', (route) => route.abort());

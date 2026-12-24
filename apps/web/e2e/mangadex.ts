@@ -33,6 +33,21 @@ createServer((request, response) => {
     response.end(found ? cover : undefined);
     return;
   }
+  const json = (body: unknown) => {
+    response.writeHead(200, { 'content-type': 'application/json' });
+    response.end(JSON.stringify(body));
+  };
+  // Só a primeira obra tem nota e capítulos.
+  const [first] = works;
+  if (pathname === '/statistics/manga') {
+    json({ statistics: { [String(first?.id)]: { rating: { average: 9.6, bayesian: 9.549 } } } });
+    return;
+  }
+  if (pathname.endsWith('/aggregate')) {
+    const chapters = { 1201: { chapter: '1201' }, 1202.5: { chapter: '1202.5' }, none: { chapter: 'none' } };
+    json({ volumes: pathname.includes(String(first?.id)) ? { none: { chapters } } : [] });
+    return;
+  }
   const title = searchParams.get('title');
   response.writeHead(title === 'fora do ar' ? 503 : 200, { 'content-type': 'application/json' });
   response.end(JSON.stringify({ data: title === 'nada' ? [] : works }));

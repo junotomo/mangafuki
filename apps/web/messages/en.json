@@ -202,6 +202,11 @@
     "failed": "The search failed. Try again.",
     "read": "Read {title}, Ch. {number, number, ::group-off}"
   },
+  "Mangadex": {
+    "ratingSource": "Rating on MangaDex",
+    "rating": "{rating, number, ::.00}",
+    "chapter": "MangaDex: ch. {number, number, ::group-off}"
+  },
   "Library": {
     "title": "Library",
     "count": "{count, plural, one {# manga} other {# manga}}",
