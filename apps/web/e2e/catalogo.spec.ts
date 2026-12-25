@@ -109,6 +109,18 @@ test('o cartão mostra a nota e o último capítulo do MangaDex, só quando ele 
   await expect(card('Sem nota')).not.toContainText(/Nota9|Cap\./);
   await page.goto('/pt-BR');
   await expect(card('Com nota')).toContainText('Cap. 1202,5');
+
+  // A página do mangá lista os capítulos, e a leitura abre no site da editora.
+  await card('Com nota').getByRole('link').click();
+  const chapters = page.getByRole('region', { name: 'Capítulos' });
+  await expect(chapters.getByRole('listitem')).toHaveCount(2);
+  const first = chapters.getByRole('link', { name: 'Capítulo 1202,5: Chuva' });
+  await expect(first).toContainText('Ler em MANGA Plus');
+  await expect(first).toHaveAttribute('href', 'https://mangaplus.shueisha.co.jp/viewer/1');
+  await expect(first).toHaveAttribute('target', '_blank');
+  await expect(chapters.getByRole('link', { name: 'Capítulo 1201: Sol' })).toHaveAttribute('href', 'https://yenpress.com/chuva');
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
 });
 
 test('a busca que falha avisa', async ({ page }) => {

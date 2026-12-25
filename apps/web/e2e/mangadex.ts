@@ -48,6 +48,21 @@ createServer((request, response) => {
     json({ volumes: pathname.includes(String(first?.id)) ? { none: { chapters } } : [] });
     return;
   }
+  if (pathname.endsWith('/feed')) {
+    const attributes = { translatedLanguage: 'pt-br', readableAt: '2026-01-02T00:00:00+00:00' };
+    json({
+      data: [
+        { attributes: { ...attributes, chapter: '1202.5', title: 'Chuva', externalUrl: 'https://mangaplus.shueisha.co.jp/viewer/1' } },
+        { attributes: { ...attributes, chapter: '1201', title: 'Sol', externalUrl: null } },
+      ],
+    });
+    return;
+  }
+  const one = works.find(({ id }) => pathname === `/manga/${id}`);
+  if (one) {
+    json({ data: { ...one, attributes: { ...one.attributes, links: { engtl: 'https://yenpress.com/chuva' } } } });
+    return;
+  }
   const title = searchParams.get('title');
   response.writeHead(title === 'fora do ar' ? 503 : 200, { 'content-type': 'application/json' });
   response.end(JSON.stringify({ data: title === 'nada' ? [] : works }));

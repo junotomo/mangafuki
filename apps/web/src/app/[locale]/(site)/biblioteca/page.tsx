@@ -70,7 +70,9 @@ export default async function LibraryPage({ params, searchParams }: Props) {
           return (
             <MangaCard key={id} id={id} title={title} headingLevel={2}>
               <MangadexFacts rating={mangadexRating} chapter={mangadexChapter} />
-              <span>{t('chapters', { count: chapterCount })}</span>
+              {(chapterCount > 0 || mangadexChapter === null) && (
+                <span>{t('chapters', { count: chapterCount })}</span>
+              )}
               <Languages languages={languages} />
               {number !== null && (
                 <Button asChild size="sm">

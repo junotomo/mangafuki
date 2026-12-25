@@ -202,6 +202,17 @@
     "failed": "The search failed. Try again.",
     "read": "Read {title}, Ch. {number, number, ::group-off}"
   },
+  "Official": {
+    "title": "More chapters, on other sites",
+    "about": "Reading opens on another site, the publisher's, in a new tab.",
+    "noSite": "We couldn't find an official site to read this work.",
+    "loading": "Loading chapters…",
+    "failed": "The chapter list didn't load. Try again later.",
+    "chapter": "Read on {site}",
+    "work": "Official site: {site}",
+    "newTab": " (opens in a new tab)",
+    "more": "Show more chapters ({count, number})"
+  },
   "Mangadex": {
     "credit": "Manga details: MangaDex",
     "ratingLabel": "Rating",

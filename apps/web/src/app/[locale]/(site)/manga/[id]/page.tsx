@@ -4,11 +4,12 @@ import type { Locale } from 'next-intl';
 import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
-import { cache } from 'react';
+import { cache, Suspense } from 'react';
 import { hasGoogle } from '@/auth/server';
 import { canManage, getViewer } from '@/catalog/access';
 import styles from '@/catalog/catalog.module.css';
 import { allLanguages, Languages } from '@/catalog/Languages';
+import { listOfficialChapters } from '@/catalog/mangadex';
 import { findSeries } from '@/catalog/queries';
 import { isGenre } from '@/catalog/rules';
 import { SeriesComments } from '@/comments/SeriesComments';
@@ -18,6 +19,7 @@ import { Link } from '@/i18n/navigation';
 import { ChapterLink } from '@/reading/ChapterLink';
 import { lastRead } from '@/reading/server';
 import { ChapterList } from './ChapterList';
+import { OfficialList } from './OfficialList';
 import { RemoveSeries } from './RemoveSeries';
 
 const load = cache(async (id: string) => {
@@ -31,6 +33,21 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/manga/[i
   return { title: series.title, description: series.description ?? undefined };
 }
 
+/** Capítulos que ainda não estão no site, com o link da leitura oficial. */
+async function Official({ mangadexId, locale, here }: { mangadexId: string; locale: Locale; here: number[] }) {
+  const t = await getTranslations('Official');
+  const found = await listOfficialChapters(mangadexId, locale);
+  if (!found) return <p>{t('failed')}</p>;
+  const chapters = found.chapters.filter(({ number }) => !here.includes(number));
+  if (chapters.length === 0) return null;
+  return (
+    <>
+      {here.length > 0 && <h3>{t('title')}</h3>}
+      <OfficialList work={found.work} chapters={chapters} />
+    </>
+  );
+}
+
 export default async function SeriesPage({ params }: PageProps<'/[locale]/manga/[id]'>) {
   const { locale, id } = await params;
   setRequestLocale(locale as Locale);
@@ -39,6 +56,7 @@ export default async function SeriesPage({ params }: PageProps<'/[locale]/manga/
   const genreName = await getTranslations('Genres');
   // A lista de gêneros pode mudar, e um nome antigo não teria texto.
   const genres = series.genres.filter(isGenre).map((genre) => genreName(genre));
+  const official = await getTranslations('Official');
   const nav = await getTranslations('Nav');
   const format = await getFormatter();
   const now = new Date();
@@ -75,7 +93,9 @@ export default async function SeriesPage({ params }: PageProps<'/[locale]/manga/
             </dl>
           )}
           <Languages languages={allLanguages(series.chapters)} />
-          <p className={styles.muted}>{t('chapterCount', { count: series.chapters.length })}</p>
+          {(series.chapters.length > 0 || !series.mangadexId) && (
+            <p className={styles.muted}>{t('chapterCount', { count: series.chapters.length })}</p>
+          )}
           <div className={styles.actions}>
             {start !== undefined && (
               <Button asChild variant="primary">
@@ -111,6 +131,15 @@ export default async function SeriesPage({ params }: PageProps<'/[locale]/manga/
                 info: t('pages', { count: pageCount, when: format.relativeTime(createdAt, now) }),
               }))}
             />
+          )}
+          {series.mangadexId && (
+            <Suspense fallback={<p>{official('loading')}</p>}>
+              <Official
+                mangadexId={series.mangadexId}
+                locale={locale as Locale}
+                here={series.chapters.map(({ number }) => number)}
+              />
+            </Suspense>
           )}
         </section>
         <SeriesComments series={id} google={hasGoogle()} className={styles.talk} />

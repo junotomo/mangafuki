@@ -15,9 +15,9 @@ export interface Reference {
 
 type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json => typeof value === 'object' && value !== null;
-const object = (value: unknown): Json => (isObject(value) ? value : {});
-const list = (value: unknown): Json[] => (Array.isArray(value) ? value.filter(isObject) : []);
-const text = (value: unknown, max = TITLE_MAX) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
+export const object = (value: unknown): Json => (isObject(value) ? value : {});
+export const list = (value: unknown): Json[] => (Array.isArray(value) ? value.filter(isObject) : []);
+export const text = (value: unknown, max = TITLE_MAX) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
 export const isReferenceId = (value: unknown): value is string => typeof value === 'string' && UUID.test(value);
@@ -72,12 +72,18 @@ export function readRatings(body: unknown): Map<string, number> {
   return new Map(found);
 }
 
-/** Acha o maior número na lista de volumes. Um volume ou uma lista vazia pode vir como `[]`. */
-export function readLastChapter(body: unknown): number | null {
+/** Números dos capítulos em todos os idiomas. Um volume ou uma lista vazia pode vir como `[]`. */
+export function readChapterNumbers(body: unknown): number[] {
   const numbers = Object.values(object(object(body).volumes))
     .flatMap((volume) => Object.values(object(object(volume).chapters)))
     .map((item) => text(object(item).chapter))
     .filter((number) => /^\d{1,5}(\.\d{1,2})?$/.test(number))
     .map(Number);
+  return [...new Set(numbers)];
+}
+
+/** Acha o maior número da lista. */
+export function readLastChapter(body: unknown): number | null {
+  const numbers = readChapterNumbers(body);
   return numbers.length > 0 ? Math.max(...numbers) : null;
 }

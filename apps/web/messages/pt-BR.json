@@ -202,6 +202,17 @@
     "failed": "A busca falhou. Tente de novo.",
     "read": "Ler {title}, Cap. {number, number, ::group-off}"
   },
+  "Official": {
+    "title": "Mais capítulos, em outros sites",
+    "about": "A leitura abre em outro site, o da editora, em uma nova aba.",
+    "noSite": "Não achamos um site oficial para ler esta obra.",
+    "loading": "Carregando os capítulos…",
+    "failed": "A lista de capítulos não carregou. Tente de novo mais tarde.",
+    "chapter": "Ler em {site}",
+    "work": "Site oficial: {site}",
+    "newTab": " (abre em outra aba)",
+    "more": "Mostrar mais capítulos ({count, number})"
+  },
   "Mangadex": {
     "credit": "Dados dos mangás: MangaDex",
     "ratingLabel": "Nota",
