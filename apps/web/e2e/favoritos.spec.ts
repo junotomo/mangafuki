@@ -76,7 +76,7 @@ test('favoritar continua depois de recarregar, filtra a biblioteca e pode ser de
   await expect(page.getByRole('article').getByRole('heading')).toHaveText([titleOf(0)]);
 });
 
-test('sem conta, favoritar oferece Entrar e volta ao mangá', async ({ page, browser }) => {
+test('sem conta, favoritar abre a janela de entrar e guarda o favorito', async ({ page, browser }) => {
   const email = newEmail();
   const member = await newPage(browser);
   await signUp(member, email);
@@ -85,18 +85,23 @@ test('sem conta, favoritar oferece Entrar e volta ao mangá', async ({ page, bro
   await page.goto(`/pt-BR/manga/${idOf(0)}`);
   await expect(bell(page)).toHaveCount(0);
   await page.getByRole('button', { name: 'Favoritar' }).click();
-  const hint = page.getByText('Entre na sua conta para favoritar.');
-  await expect(hint).toBeVisible();
+  const dialog = page.getByRole('dialog', { name: 'Entrar' });
+  await expect(dialog.getByText('Entre na sua conta para favoritar.')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Favoritar' })).toBeFocused();
   for (const method of ['put', 'delete'] as const) {
     expect((await page.request[method](`/api/favoritos/${idOf(0)}`)).status()).toBe(401);
   }
   expect((await page.request.get('/api/avisos')).status()).toBe(401);
-  await hint.locator('..').getByRole('link', { name: 'Entrar' }).click();
-  await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Senha').fill(password);
-  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await expect(page).toHaveURL(`/pt-BR/manga/${idOf(0)}`);
   await page.getByRole('button', { name: 'Favoritar' }).click();
+  await dialog.getByLabel('E-mail').fill(email);
+  await dialog.getByLabel('Senha').fill(password);
+  await dialog.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Nos favoritos' })).toBeVisible();
+  await expect(page).toHaveURL(`/pt-BR/manga/${idOf(0)}`);
+  await expect(bell(page)).toBeVisible();
+  await page.reload();
   await expect(page.getByRole('button', { name: 'Nos favoritos' })).toBeVisible();
   expect((await page.request.put(`/api/favoritos/${randomUUID()}`)).status()).toBe(404);
 });

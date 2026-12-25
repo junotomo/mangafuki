@@ -84,7 +84,7 @@ export default async function SeriesPage({ params }: PageProps<'/[locale]/manga/
                 </ChapterLink>
               </Button>
             )}
-            <FavoriteButton series={id} favorite={favorite} signedIn={viewer !== null} />
+            <FavoriteButton series={id} favorite={favorite} signedIn={viewer !== null} google={hasGoogle()} />
           </div>
         </div>
       </section>
