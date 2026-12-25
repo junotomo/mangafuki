@@ -121,6 +121,12 @@ export const series = pgTable('series', {
   description: text('description'),
   authors: text('authors'),
   genres: text('genres').array().$type<Genre[]>().notNull().default([]),
+  /** Quadrinhos ocidentais se leem da esquerda para a direita. */
+  leftToRight: boolean('left_to_right').notNull().default(false),
+  /** Crédito que a licença da obra exige, com os links da fonte e da licença. */
+  credits: text('credits'),
+  sourceUrl: text('source_url'),
+  licenseUrl: text('license_url'),
   /** Obra de onde vieram os dados. O MangaDex pede crédito. */
   mangadexId: uuid('mangadex_id'),
   /** Nota de 1 a 10 e último capítulo no MangaDex. Ficam vazios se ele não informar. */

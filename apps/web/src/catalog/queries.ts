@@ -71,6 +71,10 @@ export interface SeriesSummary {
   description: string | null;
   authors: string | null;
   genres: Genre[];
+  leftToRight: boolean;
+  credits: string | null;
+  sourceUrl: string | null;
+  licenseUrl: string | null;
   mangadexId: string | null;
   mangadexRating: number | null;
   mangadexChapter: number | null;
@@ -85,6 +89,10 @@ const summary = {
   description: series.description,
   authors: series.authors,
   genres: series.genres,
+  leftToRight: series.leftToRight,
+  credits: series.credits,
+  sourceUrl: series.sourceUrl,
+  licenseUrl: series.licenseUrl,
   mangadexId: series.mangadexId,
   mangadexRating: series.mangadexRating,
   mangadexChapter: series.mangadexChapter,

@@ -182,6 +182,11 @@
   padding: var(--mf-space-3) var(--mf-space-4);
 }
 
+/* O botão de avançar vem primeiro no código, e aqui passa para a direita. */
+.leftToRight {
+  flex-direction: row-reverse;
+}
+
 .slider {
   flex: 1;
   max-width: 26rem;

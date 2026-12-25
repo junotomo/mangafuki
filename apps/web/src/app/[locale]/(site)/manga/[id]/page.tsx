@@ -92,9 +92,24 @@ export default async function SeriesPage({ params }: PageProps<'/[locale]/manga/
               )}
             </dl>
           )}
+          {series.credits && (
+            <div className={styles.credits}>
+              <p>{series.credits}</p>
+              {series.sourceUrl && (
+                <a href={series.sourceUrl} target="_blank" rel="noreferrer">
+                  {t('source')}
+                </a>
+              )}
+              {series.licenseUrl && (
+                <a href={series.licenseUrl} target="_blank" rel="noreferrer">
+                  {t('license')}
+                </a>
+              )}
+            </div>
+          )}
           <Languages languages={allLanguages(series.chapters)} />
           {(series.chapters.length > 0 || !series.mangadexId) && (
-            <p className={styles.muted}>{t('chapterCount', { count: series.chapters.length })}</p>
+            <p className={styles.muted}>{t(series.leftToRight ? 'chapterCountLeftToRight' : 'chapterCount', { count: series.chapters.length })}</p>
           )}
           <div className={styles.actions}>
             {start !== undefined && (

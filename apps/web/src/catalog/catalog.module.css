@@ -236,6 +236,17 @@
   margin: 0;
 }
 
+.credits {
+  max-width: 38rem;
+  color: var(--mf-text-muted);
+  font: var(--mf-text-small);
+  white-space: pre-line;
+}
+
+.credits a {
+  margin-inline-end: var(--mf-space-3);
+}
+
 .description {
   max-width: 38rem;
   white-space: pre-line;

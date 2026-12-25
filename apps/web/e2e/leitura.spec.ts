@@ -1,5 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
+import pg from 'pg';
+import { databaseUrl } from '../playwright.config';
 import { createSeries, image, sendChapter, signUp, newEmail, signUpAdmin, useOwnAddress } from './helpers';
 import { zip } from './zip';
 
@@ -107,6 +109,40 @@ test('lê do capítulo 1 ao 2 só com o teclado e troca para Japanese na página
   await expectPage(page, 201);
   await page.reload();
   await expectPage(page, 201);
+});
+
+test('um quadrinho ocidental avança para a direita e mostra o crédito com a licença', async ({ page, browser }) => {
+  const context = await browser.newContext();
+  await useOwnAddress(context);
+  const admin = await context.newPage();
+  await signUpAdmin(admin);
+  const { id } = await (await createSeries(admin.request, 'O gato e a chaleira')).json();
+  expect((await sendChapter(admin.request, { series: id, language: 'en' }, await english())).status()).toBe(201);
+  await context.close();
+  const db = new pg.Client({ connectionString: databaseUrl });
+  await db.connect();
+  await db.query(
+    `UPDATE series SET left_to_right = true, credits = 'Arte: Lia', source_url = 'https://exemplo.test/obra',
+     license_url = 'https://exemplo.test/licenca' WHERE id = $1`,
+    [id],
+  );
+  await db.end();
+
+  await page.goto(`/pt-BR/manga/${id}`);
+  await expect(page.getByText('Arte: Lia')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Fonte' })).toHaveAttribute('href', 'https://exemplo.test/obra');
+  await expect(page.getByRole('link', { name: 'Licença' })).toHaveAttribute('href', 'https://exemplo.test/licenca');
+  await expect(page.getByText('1 capítulo, lido da esquerda para a direita')).toBeVisible();
+
+  await page.goto(`/pt-BR/manga/${id}/1`);
+  await expectPage(page, 101);
+  await page.keyboard.press('ArrowRight');
+  await expectPage(page, 102);
+  await page.keyboard.press('ArrowLeft');
+  await expectPage(page, 101);
+  const next = await page.getByRole('button', { name: 'Próxima', exact: true }).boundingBox();
+  const previous = await page.getByRole('button', { name: 'Anterior', exact: true }).boundingBox();
+  expect(next?.x).toBeGreaterThan(previous?.x ?? Infinity);
 });
 
 test('um capítulo sem o idioma preferido abre no que existe', async ({ page }) => {

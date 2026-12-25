@@ -27,7 +27,7 @@ import styles from './reader.module.css';
 const names: Record<PageLanguage, string> = { ja: 'Japanese', en: 'English' };
 
 interface Props {
-  series: { id: string; title: string };
+  series: { id: string; title: string; leftToRight: boolean };
   /** Do mais novo para o mais antigo. */
   chapters: { number: number; title: string | null }[];
   /** Posição do capítulo aberto em `chapters`. */
@@ -102,6 +102,12 @@ export function Reader({ series, chapters, index, pages, preferred, initialMode,
   const chapter = chapters[index];
   const next = chapters[index - 1];
   const base = `/manga/${series.id}`;
+  // No mangá, a página seguinte fica à esquerda. No quadrinho ocidental, à direita.
+  const { leftToRight } = series;
+  const nextSide = leftToRight ? styles.right : styles.left;
+  const previousSide = leftToRight ? styles.left : styles.right;
+  const nextIcon = leftToRight ? 'forward' : 'back';
+  const previousIcon = leftToRight ? 'back' : 'forward';
   const chapterName = ({ number, title }: { number: number; title: string | null }) =>
     title ? tSeries('shortWithTitle', { number, title }) : tSeries('short', { number });
 
@@ -116,8 +122,8 @@ export function Reader({ series, chapters, index, pages, preferred, initialMode,
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       // Nesses controles, as setas já têm outra função.
       if ((event.target as Element).closest?.('select, input, textarea, aside, dialog, [role="radio"]')) return;
-      if (event.key === 'ArrowLeft') goTo(at + 1);
-      else if (event.key === 'ArrowRight') goTo(at - 1);
+      if (event.key === (leftToRight ? 'ArrowRight' : 'ArrowLeft')) goTo(at + 1);
+      else if (event.key === (leftToRight ? 'ArrowLeft' : 'ArrowRight')) goTo(at - 1);
       else return;
       event.preventDefault();
     }
@@ -269,21 +275,21 @@ export function Reader({ series, chapters, index, pages, preferred, initialMode,
             {!ended && (
               <button
                 type="button"
-                className={`${styles.turn} ${styles.left}`}
+                className={`${styles.turn} ${nextSide}`}
                 aria-label={t('nextPage')}
                 onClick={() => goTo(at + 1)}
               >
-                <Icon name="back" />
+                <Icon name={nextIcon} />
               </button>
             )}
             {at > 0 && !ended && (
               <button
                 type="button"
-                className={`${styles.turn} ${styles.right}`}
+                className={`${styles.turn} ${previousSide}`}
                 aria-label={t('previousPage')}
                 onClick={() => goTo(at - 1)}
               >
-                <Icon name="forward" />
+                <Icon name={previousIcon} />
               </button>
             )}
           </main>
@@ -303,15 +309,16 @@ export function Reader({ series, chapters, index, pages, preferred, initialMode,
         )}
       </div>
       {mode === 'page' && (
-        <footer className={styles.bottom}>
+        <footer className={`${styles.bottom} ${leftToRight ? styles.leftToRight : ''}`}>
           <Button aria-disabled={ended} onClick={() => goTo(at + 1)}>
-            <Icon name="back" />
+            {!leftToRight && <Icon name={nextIcon} />}
             {t('next')}
+            {leftToRight && <Icon name={nextIcon} />}
           </Button>
           <input
             className={styles.slider}
             type="range"
-            dir="rtl"
+            dir={leftToRight ? 'ltr' : 'rtl'}
             min={1}
             // A posição depois da última página é o fim do capítulo.
             max={total + 1}
@@ -324,8 +331,9 @@ export function Reader({ series, chapters, index, pages, preferred, initialMode,
             {ended ? t('end') : `${at + 1} / ${total}`}
           </span>
           <Button aria-disabled={at === 0} onClick={() => goTo(at - 1)}>
+            {leftToRight && <Icon name={previousIcon} />}
             {t('previous')}
-            <Icon name="forward" />
+            {!leftToRight && <Icon name={previousIcon} />}
           </Button>
         </footer>
       )}

@@ -46,7 +46,7 @@ export default async function ReaderPage({ params }: Props) {
       <Reader
         // Cada capítulo começa na primeira página.
         key={chapter.number}
-        series={{ id, title: series.title }}
+        series={{ id, title: series.title, leftToRight: series.leftToRight }}
         chapters={series.chapters.map(({ number, title }) => ({ number, title }))}
         index={index}
         pages={pages}

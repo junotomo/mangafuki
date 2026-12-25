@@ -156,6 +156,9 @@
   },
   "Series": {
     "chapterCount": "{count, plural, =0 {No chapters yet} one {# chapter, read right to left} other {# chapters, read right to left}}",
+    "chapterCountLeftToRight": "{count, plural, =0 {No chapters yet} one {# chapter, read left to right} other {# chapters, read left to right}}",
+    "source": "Source",
+    "license": "License",
     "read": "Read ch. {number, number, ::group-off}",
     "chapters": "Chapters",
     "show": "Show chapters",
