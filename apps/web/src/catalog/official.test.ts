@@ -14,9 +14,11 @@ test('cada capítulo aparece uma vez, com o título no idioma preferido e o link
     version('10', 'fr', 'Pluie', 1, 'https://www.viz.com/1'),
     version('2.5', 'en', 'Extra', 4, 'https://scans.test/ler'),
     version(null, 'en', 'Avulso', 1, plus),
+    version('3', 'en', 'Retirado', 5),
   ];
   expect(mergeChapters(numbers, versions, ['pt-br', 'en'])).toEqual([
     { number: 10, title: 'chuvaa', date: '2026-01-02T00:00:00+00:00', url: plus },
+    { number: 3, title: 'Retirado', date: '2026-01-05T00:00:00+00:00', url: '' },
     { number: 2.5, title: 'Extra', date: '2026-01-04T00:00:00+00:00', url: '' },
     { number: 1, title: '', date: '', url: '' },
   ]);

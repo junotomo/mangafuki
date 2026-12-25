@@ -1,4 +1,5 @@
 import { list, object, readChapterNumbers, text } from './references';
+import { readChapterNumber } from './rules';
 
 /** Capítulo que se lê fora do site. */
 export interface OfficialChapter {
@@ -51,22 +52,22 @@ export function readWorkLink(body: unknown): string | null {
 }
 
 /**
- * Junta as versões de cada capítulo em uma só. `numbers` é a lista completa, `versions` traz os detalhes
- * e `languages` diz a ordem de preferência.
+ * Junta as versões de cada capítulo em uma só. `numbers` lista os capítulos de todos os idiomas, `versions`
+ * traz os detalhes e os capítulos já retirados do MangaDex, e `languages` diz a ordem de preferência.
  */
 export function mergeChapters(numbers: unknown, versions: unknown, languages: readonly string[]): OfficialChapter[] {
   const byNumber = new Map<number, { language: number; title: string; date: string; url: string }[]>();
   for (const { attributes } of list(versions)) {
     const version = object(attributes);
-    const number = text(version.chapter);
+    const number = readChapterNumber(text(version.chapter));
     const url = text(version.externalUrl, 500);
     const language = languages.indexOf(text(version.translatedLanguage));
-    if (!number || language < 0) continue;
-    const same = byNumber.get(Number(number)) ?? [];
+    if (number === null || language < 0) continue;
+    const same = byNumber.get(number) ?? [];
     same.push({ language, title: text(version.title), date: text(version.readableAt), url: isPublisher(url) ? url : '' });
-    byNumber.set(Number(number), same);
+    byNumber.set(number, same);
   }
-  return readChapterNumbers(numbers)
+  return [...new Set([...readChapterNumbers(numbers), ...byNumber.keys()])]
     .sort((a, b) => b - a)
     .map((number) => {
       // Em cada idioma, o título da editora vem antes.

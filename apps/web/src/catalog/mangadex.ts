@@ -79,7 +79,7 @@ const loadChapters = unstable_cache(
     }
     return { work, chapters: mergeChapters(numbers, versions, languages) };
   },
-  ['mangadex-capitulos'],
+  ['mangadex-capitulos-2'],
   { revalidate: DAY_S },
 );
 
